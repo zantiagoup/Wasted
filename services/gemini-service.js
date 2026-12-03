@@ -1,7 +1,7 @@
 import { GoogleGenAI } from '@google/genai';
 
 // Free models, from best to most available. If one is busy or out of quota, we try the next one.
-const MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+const MODELS = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
 
 // Errors that mean "this model cannot answer right now", so the next model is worth a try.
 const TRY_NEXT_CODES = [404, 429, 500, 502, 503, 504];

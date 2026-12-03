@@ -410,6 +410,27 @@ textarea:focus-visible {
   appearance: none;
 }
 
+/* Text fields for the account forms. Same surface and size as the select. */
+.w-input {
+  width: 100%;
+  min-height: 52px;
+  margin-bottom: 10px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--forest);
+  font-family: inherit;
+  font-size: 16px;
+}
+
+/* Error messages from the server, shown next to the action that failed. */
+.w-error {
+  margin: 12px 0 0;
+  color: var(--forest);
+  font-weight: 700;
+}
+
 /* Free text, for when the camera could not name the item. Sits on the
    grouping surface so it reads as a field inside the dialog, not as a page. */
 .w-textarea {
