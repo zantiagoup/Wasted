@@ -17,7 +17,7 @@ written proposal, with the professor's observations and the privacy decisions, i
 
 ### Documentation
 
-- **Design documents** (workflow, screen map, architecture, scan sequence, data model, REST API,
+- **Design documents** (workflow, screen map, architecture, scan sequence, data model,
   security, design system): open `docs/design-documents.html` in a browser.
 - **Project spec**: the professor's PDF is `docs/projectspec.pdf`, transcribed and checked in `SPEC.md`.
 - **What is done and what is missing**: `docs/CHECKLIST.md`.
