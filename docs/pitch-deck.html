@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wasted Pitch Deck</title>
+<link rel="icon" href="../design-system/Wasted_Icon.svg">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f%5B%5D=satoshi@400,500,700&display=swap">
+<style>
+  /* Colours, type and radii come from design-system/DESIGN_SYSTEM.md */
+  :root {
+    --forest: #132a13;
+    --pine: #31572c;
+    --moss: #4f772d;
+    --mist: #eef2e4;
+    --lime: #ecf39e;
+    --paper: #ffffff;
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    background: var(--forest);
+    color: var(--forest);
+    font-family: "Satoshi", "Helvetica Neue", Arial, sans-serif;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  /* The deck is drawn at 1920 x 1080 and scaled to fit the window. */
+  .stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1920px;
+    height: 1080px;
+    transform-origin: center;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 120px 140px;
+    background: var(--paper);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .35s ease, visibility 0s linear .35s;
+  }
+
+  .slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .5s ease;
+  }
+
+  .slide.dark { background: var(--forest); color: var(--lime); }
+  .slide.soft { background: var(--mist); }
+
+  /* Elements with .in rise in one after another when their slide opens. */
+  .in {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  .is-active .in {
+    opacity: 1;
+    transform: none;
+    transition: opacity .7s var(--ease-out), transform .7s var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 90ms + 120ms);
+  }
+
+  h1, h2 {
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: .98;
+  }
+
+  h2 { font-size: 92px; }
+
+  .lead {
+    font-size: 34px;
+    line-height: 1.35;
+    color: var(--pine);
+    max-width: 900px;
+  }
+
+  .dark .lead { color: var(--lime); opacity: .8; }
+
+  .icon {
+    width: 1em;
+    height: 1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .mark {
+    position: absolute;
+    right: 140px;
+    bottom: 64px;
+    width: 34px;
+    opacity: .9;
+  }
+
+  /* ---------- 1 Cover ---------- */
+  .cover {
+    display: grid;
+    place-items: center;
+    text-align: center;
+  }
+
+  .cover img { width: 820px; }
+
+  .cover .slogan {
+    margin-top: 44px;
+    font-size: 48px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .cover .team {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 80px;
+    font-size: 24px;
+    opacity: .7;
+  }
+
+  /* ---------- 2 Why ---------- */
+  .why {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 80px;
+  }
+
+  .why h2 { font-size: 120px; }
+  .why .lead { margin-top: 48px; }
+
+  .equation {
+    display: grid;
+    gap: 28px;
+  }
+
+  .term {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    padding: 36px 44px;
+    border-radius: 36px;
+    background: var(--mist);
+  }
+
+  .term .icon { font-size: 76px; flex: none; color: var(--pine); stroke-width: 1.4; }
+  .term b { display: block; font-size: 40px; font-weight: 700; letter-spacing: -0.02em; }
+  .term span { font-size: 26px; color: var(--pine); }
+
+  .term.result { background: var(--forest); color: var(--lime); }
+  .term.result span { color: var(--lime); opacity: .8; }
+  .term.result img { width: 76px; flex: none; }
+
+  .op {
+    font-size: 56px;
+    font-weight: 500;
+    color: var(--pine);
+    padding-left: 70px;
+    line-height: .6;
+  }
+
+  /* ---------- 3 Flow ---------- */
+  .flow h2 { margin-bottom: 20px; }
+
+  .track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    margin-top: 130px;
+  }
+
+  .track::before {
+    content: "";
+    position: absolute;
+    top: 80px;
+    left: 10%;
+    right: 10%;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--pine);
+    opacity: .25;
+  }
+
+  .step { position: relative; text-align: center; }
+
+  .step .disc {
+    width: 160px;
+    height: 160px;
+    margin: 0 auto 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--paper);
+    color: var(--forest);
+    font-size: 64px;
+    box-shadow: 0 20px 50px rgba(19, 42, 19, .1);
+  }
+
+  .step.key .disc { background: var(--forest); color: var(--lime); }
+
+  .step b { display: block; font-size: 40px; letter-spacing: -0.02em; }
+  .step span { display: block; margin-top: 12px; font-size: 25px; line-height: 1.35; color: var(--pine); }
+
+  /* ---------- 4 Router ---------- */
+  .router h2 { max-width: 1300px; }
+
+  .pipe {
+    display: grid;
+    grid-template-columns: 250px 90px 1fr 90px 290px;
+    align-items: center;
+    margin-top: 90px;
+  }
+
+  .node { text-align: center; }
+
+  .node .disc {
+    width: 170px;
+    height: 170px;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    border: 2px solid rgba(236, 243, 158, .35);
+    font-size: 70px;
+  }
+
+  .node b { font-size: 34px; letter-spacing: -0.02em; }
+  .node span { display: block; font-size: 24px; opacity: .7; margin-top: 6px; }
+
+  .arrow { font-size: 60px; text-align: center; opacity: .55; }
+
+  .core {
+    padding: 48px 52px;
+    border-radius: 40px;
+    background: var(--lime);
+    color: var(--forest);
+  }
+
+  .core h3 {
+    font-size: 36px;
+    letter-spacing: -0.02em;
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .core h3 .icon { font-size: 44px; }
+
+  .rules { display: grid; gap: 16px; }
+
+  .rule {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    align-items: center;
+    gap: 18px;
+    font-size: 27px;
+    line-height: 1.3;
+  }
+
+  .rule i {
+    font-style: normal;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--forest);
+    color: var(--lime);
+    font-size: 26px;
+    font-weight: 700;
+  }
+
+  .rule b { font-weight: 700; }
+
+  .gem { font-size: 80px; }
+
+  .back {
+    margin-top: 64px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 25px;
+  }
+
+  .back .label { opacity: .7; margin-right: 8px; white-space: nowrap; }
+  .back .pill { white-space: nowrap; }
+
+  .pill {
+    padding: 10px 22px;
+    border-radius: 99px;
+    border: 2px solid rgba(236, 243, 158, .35);
+    font-weight: 500;
+  }
+
+  .pill.store { background: var(--lime); color: var(--forest); border-color: var(--lime); display: inline-flex; gap: 12px; align-items: center; }
+
+  /* ---------- 5 Design system ---------- */
+  .ds {
+    display: grid;
+    grid-template-columns: 1fr 520px;
+    gap: 100px;
+  }
+
+  .ds h2 { margin-bottom: 64px; }
+
+  .palette {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    height: 300px;
+    border-radius: 36px;
+    overflow: hidden;
+  }
+
+  .swatch {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 24px;
+    font-size: 22px;
+    line-height: 1.3;
+  }
+
+  .swatch b { font-size: 26px; }
+
+  .type-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 60px;
+    align-items: center;
+    margin-top: 60px;
+  }
+
+  .aa {
+    font-size: 220px;
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    line-height: .8;
+  }
+
+  .type-row p { font-size: 30px; line-height: 1.45; color: var(--pine); }
+  .type-row p b { color: var(--forest); font-size: 44px; letter-spacing: -0.03em; display: block; }
+
+  .phones {
+    position: relative;
+    height: 100%;
+  }
+
+  .phone {
+    position: absolute;
+    width: 330px;
+    border-radius: 44px;
+    border: 10px solid var(--forest);
+    box-shadow: 0 40px 80px rgba(19, 42, 19, .25);
+    overflow: hidden;
+    background: var(--paper);
+  }
+
+  .phone img { display: block; width: 100%; }
+
+  .phone.a { left: 0; top: 40px; transform: rotate(-5deg); }
+  .phone.b { right: 0; top: 160px; transform: rotate(4deg); }
+
+  /* ---------- 6 Try it ---------- */
+  .try {
+    display: grid;
+    grid-template-columns: 1fr 460px;
+    gap: 120px;
+    align-items: center;
+  }
+
+  .try h2 { font-size: 150px; }
+
+  .links { margin-top: 70px; display: grid; gap: 22px; }
+
+  .link {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    align-items: baseline;
+    padding: 28px 0;
+    border-top: 2px solid rgba(236, 243, 158, .2);
+    color: inherit;
+    text-decoration: none;
+    font-size: 36px;
+  }
+
+  .link span { font-size: 26px; opacity: .7; }
+  .link b { font-weight: 500; letter-spacing: -0.01em; }
+  a.link:hover b, a.link:focus-visible b { text-decoration: underline; text-underline-offset: 8px; }
+
+  .qr {
+    padding: 44px;
+    border-radius: 40px;
+    background: var(--paper);
+    color: var(--forest);
+    text-align: center;
+  }
+
+  .qr svg { display: block; width: 100%; height: auto; }
+  .qr p { margin-top: 24px; font-size: 28px; font-weight: 500; }
+
+  /* ---------- 7 Conclusions ---------- */
+  .concl h2 { margin-bottom: 80px; }
+
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+
+  .col {
+    padding: 56px 60px;
+    border-radius: 40px;
+    background: var(--paper);
+  }
+
+  .col.hard { background: var(--forest); color: var(--lime); }
+
+  .col h3 {
+    font-size: 44px;
+    letter-spacing: -0.03em;
+    margin-bottom: 36px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .col h3 .icon { font-size: 52px; }
+
+  .col ul { list-style: none; padding: 0; display: grid; gap: 26px; }
+
+  .col li {
+    font-size: 30px;
+    line-height: 1.35;
+    padding-left: 40px;
+    position: relative;
+  }
+
+  .col li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: .5em;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--pine);
+  }
+
+  .col.hard li::before { background: var(--lime); }
+  .col li small { display: block; font-size: 24px; color: var(--pine); margin-top: 6px; }
+  .col.hard li small { color: var(--lime); opacity: .7; }
+
+  /* ---------- 8 Thanks ---------- */
+  .thanks {
+    display: grid;
+    align-content: center;
+  }
+
+  .thanks h1 { font-size: 360px; letter-spacing: -0.07em; line-height: .85; }
+
+  .thanks .lead { margin-top: 60px; font-size: 40px; }
+
+  .thanks img {
+    position: absolute;
+    right: 140px;
+    bottom: 120px;
+    width: 420px;
+  }
+
+  /* ---------- Controls ---------- */
+  .bar {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 99px;
+    background: rgba(19, 42, 19, .55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    opacity: 0;
+    transition: opacity .3s ease;
+    z-index: 5;
+  }
+
+  body:hover .bar, .bar:focus-within { opacity: 1; }
+
+  .bar button {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--lime);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+  }
+
+  .bar button:hover { background: rgba(236, 243, 158, .15); }
+  .bar button:active { transform: scale(.92); }
+  .bar button:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+
+  .count {
+    min-width: 64px;
+    text-align: center;
+    color: var(--lime);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide, .slide.is-active, .is-active .in { transition: none; }
+    .in { transform: none; }
+  }
+
+  @media print {
+    body { overflow: visible; background: none; }
+    .stage { position: static; transform: none !important; }
+    .slide { position: relative; opacity: 1; visibility: visible; page-break-after: always; }
+    .in { opacity: 1; transform: none; }
+    .bar { display: none; }
+    @page { size: 1920px 1080px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Line icons, drawn once and reused with <use>. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="17" rx="2"/><path d="M10 2h4"/><path d="M12.5 8.5l-2 3.5h3l-2 3.5"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5c.6 5 4.5 8.9 9.5 9.5-5 .6-8.9 4.5-9.5 9.5-.6-5-4.5-8.9-9.5-9.5 5-.6 8.9-4.5 9.5-9.5z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2.5z"/><path d="M6 19h14v3H6a2 2 0 0 1 0-3z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M14 6l6 6-6 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+</svg>
+
+<main class="stage" id="stage">
+
+  <!-- 1 Cover -->
+  <section class="slide dark cover" aria-label="Cover">
+    <div>
+      <img class="in" src="../design-system/Wasted_Logo_Inverse.svg" alt="Wasted">
+      <p class="slogan in" style="--i:2">throw it right</p>
+    </div>
+    <p class="team in" style="--i:4">Andres Garcia · Zantiago Vargas · Pedro Chucuan &nbsp;·&nbsp; Web Development, UP Guadalajara</p>
+  </section>
+
+  <!-- 2 Why -->
+  <section class="slide why" aria-label="Why Wasted">
+    <div>
+      <h2 class="in">Where does a dead battery go?</h2>
+      <p class="lead in" style="--i:1">We had one in hand and no idea where. So we built the answer.</p>
+    </div>
+    <div class="equation">
+      <div class="term in" style="--i:2">
+        <svg class="icon"><use href="#i-battery"/></svg>
+        <div><b>A real need</b><span>Ours, at home, every week</span></div>
+      </div>
+      <div class="op in" style="--i:3">+</div>
+      <div class="term in" style="--i:4">
+        <svg class="icon"><use href="#i-target"/></svg>
+        <div><b>The project brief</b><span>UN SDG 12.5, less waste through recycling</span></div>
+      </div>
+      <div class="op in" style="--i:5">=</div>
+      <div class="term result in" style="--i:6">
+        <img src="../design-system/Wasted_Logo_Inverse.svg" alt="" style="width:210px">
+        <div><span>Photo in, the right bin out</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 Flow -->
+  <section class="slide soft flow" aria-label="How the app flows">
+    <h2 class="in">From login to answer</h2>
+    <p class="lead in" style="--i:1">One tap to scan from anywhere in the app.</p>
+    <div class="track">
+      <div class="step in" style="--i:2">
+        <div class="disc"><svg class="icon"><use href="#i-lock"/></svg></div>
+        <b>Log in</b><span>A secure token<br>keeps you in</span>
+      </div>
+      <div class="step in" style="--i:3">
+        <div class="disc"><svg class="icon"><use href="#i-camera"/></svg></div>
+        <b>Scan</b><span>A photo, or a few<br>words instead</span>
+      </div>
+      <div class="step key in" style="--i:4">
+        <div class="disc"><svg class="icon"><use href="#i-spark"/></svg></div>
+        <b>Identify</b><span>Gemini names<br>the item</span>
+      </div>
+      <div class="step in" style="--i:5">
+        <div class="disc"><svg class="icon"><use href="#i-pin"/></svg></div>
+        <b>Result</b><span>Category, steps and<br>the closest drop-off</span>
+      </div>
+      <div class="step in" style="--i:6">
+        <div class="disc"><svg class="icon"><use href="#i-history"/></svg></div>
+        <b>History</b><span>Saved to your account,<br>on any device</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 Router -->
+  <section class="slide dark router" aria-label="Our router to Google Gemini">
+    <h2 class="in">Every photo goes to Google through our own router</h2>
+    <div class="pipe">
+      <div class="node in" style="--i:1">
+        <div class="disc"><svg class="icon"><use href="#i-phone"/></svg></div>
+        <b>Your phone</b><span>photo or text</span>
+      </div>
+      <div class="arrow in" style="--i:2"><svg class="icon"><use href="#i-arrow"/></svg></div>
+      <div class="core in" style="--i:3">
+        <h3><svg class="icon"><use href="#i-server"/></svg>Our server sets the rules</h3>
+        <div class="rules">
+          <div class="rule"><i>1</i><span><b>System prompt</b> says who it helps and how to answer</span></div>
+          <div class="rule"><i>2</i><span><b>Fixed answer shape</b> with 9 categories and a 0 to 100 confidence</span></div>
+          <div class="rule"><i>3</i><span><b>Backup models</b> in line, 15 seconds each</span></div>
+        </div>
+      </div>
+      <div class="arrow in" style="--i:4"><svg class="icon"><use href="#i-arrow"/></svg></div>
+      <div class="node in" style="--i:5">
+        <div class="disc"><svg class="icon gem"><use href="#i-spark"/></svg></div>
+        <b>Google Gemini</b><span>Flash 3.8 then 3.7, 3.6, 3.5</span>
+      </div>
+    </div>
+    <div class="back in" style="--i:6">
+      <span class="label">Same shape every time</span>
+      <span class="pill">name</span><span class="pill">category</span><span class="pill">confidence</span><span class="pill">description</span><span class="pill">steps</span>
+      <svg class="icon" style="font-size:40px;opacity:.55"><use href="#i-arrow"/></svg>
+      <span class="pill store"><svg class="icon"><use href="#i-db"/></svg>Saved, never the photo</span>
+    </div>
+  </section>
+
+  <!-- 5 Design system -->
+  <section class="slide ds" aria-label="Design system">
+    <div>
+      <h2 class="in">The W is the bin</h2>
+      <div class="palette in" style="--i:1">
+        <div class="swatch" style="background:#132a13;color:#ecf39e"><b>Forest</b>#132A13</div>
+        <div class="swatch" style="background:#31572c;color:#ffffff"><b>Pine</b>#31572C</div>
+        <div class="swatch" style="background:#4f772d;color:#ffffff"><b>Moss</b>#4F772D</div>
+        <div class="swatch" style="background:#eef2e4;color:#132a13"><b>Mist</b>#EEF2E4</div>
+        <div class="swatch" style="background:#ecf39e;color:#132a13"><b>Lime</b>#ECF39E</div>
+        <div class="swatch" style="background:#ffffff;color:#132a13;box-shadow:inset 0 0 0 2px #eef2e4;border-radius:0 36px 36px 0"><b>Paper</b>#FFFFFF</div>
+      </div>
+      <div class="type-row in" style="--i:2">
+        <div class="aa">Aa</div>
+        <p><b>Satoshi</b>One family, three weights.<br>One green axis, contrast above 5 to 1.</p>
+      </div>
+    </div>
+    <div class="phones">
+      <div class="phone a in" style="--i:3"><img src="../client/public/img/landing-scan.jpg" alt="Scan screen"></div>
+      <div class="phone b in" style="--i:4"><img src="../client/public/img/landing-result.jpg" alt="Result screen for a water bottle"></div>
+    </div>
+  </section>
+
+  <!-- 6 Try it -->
+  <section class="slide dark try" aria-label="Production and testing links">
+    <div>
+      <h2 class="in">Try it now</h2>
+      <div class="links">
+        <a class="link in" style="--i:1" href="https://wasted-webdev-project.onrender.com" target="_blank" rel="noopener"><span>Production</span><b>wasted-webdev-project.onrender.com</b></a>
+        <div class="link in" style="--i:2"><span>Testing</span><b>npm start, then localhost:3000</b></div>
+        <a class="link in" style="--i:3" href="https://github.com/zantiagoup/Wasted" target="_blank" rel="noopener"><span>Code</span><b>github.com/zantiagoup/Wasted</b></a>
+      </div>
+    </div>
+    <div class="qr in" style="--i:2">
+      <div id="qr" role="img" aria-label="QR code to the production site"></div>
+      <p>Scan to open</p>
+    </div>
+  </section>
+
+  <!-- 7 Conclusions -->
+  <section class="slide soft concl" aria-label="Conclusions">
+    <h2 class="in">What we take away</h2>
+    <div class="cols">
+      <div class="col in" style="--i:1">
+        <h3><svg class="icon"><use href="#i-book"/></svg>We learned</h3>
+        <ul>
+          <li>How a full web app runs in production<small>React, Express, MongoDB and Node, end to end</small></li>
+          <li>To trace errors from external APIs</li>
+          <li>To build as a team, the way engineers do</li>
+        </ul>
+      </div>
+      <div class="col hard in" style="--i:2">
+        <h3><svg class="icon"><use href="#i-flag"/></svg>What pushed back</h3>
+        <ul>
+          <li>The Jalisco map blocks requests from abroad<small>Our US server cannot reach it, so points show locally</small></li>
+          <li>Free AI models get busy<small>Solved with a line of backup models</small></li>
+          <li>Finding real public data<small>SEMADET's register of 524 authorised sites</small></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 Thanks -->
+  <section class="slide dark thanks" aria-label="Thank you">
+    <h1 class="in">Thank you</h1>
+    <p class="lead in" style="--i:1">Questions?</p>
+    <img class="in" style="--i:2" src="../design-system/Wasted_Logo_Inverse.svg" alt="Wasted">
+  </section>
+
+</main>
+
+<nav class="bar" aria-label="Slides">
+  <button id="prev" aria-label="Previous slide"><svg class="icon"><use href="#i-left"/></svg></button>
+  <span class="count" id="count" aria-live="polite">1 / 8</span>
+  <button id="next" aria-label="Next slide"><svg class="icon"><use href="#i-right"/></svg></button>
+  <button id="full" aria-label="Full screen"><svg class="icon"><use href="#i-full"/></svg></button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+  const stage = document.getElementById('stage');
+  const slides = document.querySelectorAll('.slide');
+  const count = document.getElementById('count');
+  let current = 0;
+
+  // Scale the 1920 x 1080 stage to fit the window.
+  function fit() {
+    const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+  }
+
+  function show(index) {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach(function (slide, i) {
+      slide.classList.toggle('is-active', i === current);
+      slide.setAttribute('aria-hidden', i === current ? 'false' : 'true');
+    });
+    count.textContent = (current + 1) + ' / ' + slides.length;
+    history.replaceState(null, '', '#' + (current + 1));
+  }
+
+  document.addEventListener('keydown', function (event) {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); show(current + 1); }
+    if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) { event.preventDefault(); show(current - 1); }
+    if (event.key === 'Home') show(0);
+    if (event.key === 'End') show(slides.length - 1);
+    if (event.key === 'f') toggleFull();
+  });
+
+  // Click on the right half goes forward, left half goes back. Links and the bar keep their own clicks.
+  stage.addEventListener('click', function (event) {
+    if (event.target.closest('a')) return;
+    show(event.clientX > window.innerWidth / 2 ? current + 1 : current - 1);
+  });
+
+  function toggleFull() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }
+
+  document.getElementById('prev').onclick = function () { show(current - 1); };
+  document.getElementById('next').onclick = function () { show(current + 1); };
+  document.getElementById('full').onclick = toggleFull;
+  window.addEventListener('resize', fit);
+
+  // QR code for the production site. If the library does not load, the link is still on the slide.
+  if (window.qrcode) {
+    const qr = qrcode(0, 'M');
+    qr.addData('https://wasted-webdev-project.onrender.com');
+    qr.make();
+    document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+  }
+
+  fit();
+  show(parseInt(location.hash.slice(1), 10) - 1 || 0);
+</script>
+</body>
+</html>
