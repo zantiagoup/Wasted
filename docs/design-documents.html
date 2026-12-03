@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wasted · Design documents</title>
+  <meta name="description" content="Design documents for Wasted: user workflow, screens, architecture, data model, REST API, security and design system.">
+  <link rel="icon" href="../design-system/Wasted_Icon.svg">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f%5B%5D=satoshi@400,500,700&display=swap">
+  <style>
+    /* Tokens: copied from design-system/DESIGN_SYSTEM.md and client/src/wasted.css. */
+    :root {
+      --forest: #132a13;
+      --pine: #31572c;
+      --moss: #4f772d;
+      --mist: #eef2e4;
+      --lime: #ecf39e;
+      --paper: #ffffff;
+      --radius-lg: 28px;
+      --radius-md: 22px;
+      --radius-sm: 14px;
+      --lift: 0 16px 34px -20px rgba(19, 42, 19, 0.4);
+      --spring-smooth: linear(0, 0.058, 0.182, 0.323, 0.458, 0.576, 0.674, 0.753, 0.814, 0.862, 0.898, 0.925, 0.946, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.995, 0.996, 0.997, 0.998, 0.999, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--forest);
+      font-family: "Satoshi", "Helvetica Neue", Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3 { margin: 0; letter-spacing: -0.04em; line-height: 1.05; }
+    h2 { font-size: clamp(32px, 5vw, 52px); font-weight: 700; }
+    h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    p { margin: 0; }
+    code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.86em; }
+    a { color: var(--pine); }
+    :focus-visible { outline: 3px solid var(--forest); outline-offset: 3px; }
+
+    .wrap { width: min(1120px, 100% - 32px); margin: 0 auto; }
+
+    /* Cover ---------------------------------------------------------------- */
+    .cover {
+      background: var(--forest);
+      color: var(--lime);
+      padding: 28px 0 72px;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    }
+    .cover__top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .cover__logo { width: 150px; height: auto; }
+    .cover__tag { font-size: 14px; opacity: 0.8; }
+    .cover h1 {
+      margin-top: 96px;
+      font-size: clamp(56px, 12vw, 148px);
+      font-weight: 700;
+      letter-spacing: -0.06em;
+    }
+    .cover__lead { margin-top: 24px; max-width: 34ch; font-size: clamp(19px, 2.4vw, 24px); }
+    .cover__meta { margin-top: 48px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 999px;
+      background: var(--lime); color: var(--forest);
+      font-size: 14px; font-weight: 500;
+    }
+    .chip--ghost { background: rgba(236, 243, 158, 0.12); color: var(--lime); }
+
+    /* Contents ------------------------------------------------------------- */
+    .toc {
+      position: sticky; top: 0; z-index: 5;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .toc ol {
+      list-style: none; margin: 0 auto; padding: 12px 0;
+      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+      width: min(1120px, 100% - 32px);
+    }
+    .toc a {
+      display: block; white-space: nowrap;
+      padding: 8px 14px; border-radius: 999px;
+      color: var(--pine); text-decoration: none; font-size: 14px; font-weight: 500;
+      transition: background 200ms, color 200ms;
+    }
+    .toc a:hover, .toc a.is-here { background: var(--forest); color: var(--lime); }
+
+    /* Sections ------------------------------------------------------------- */
+    section { padding: 96px 0 0; scroll-margin-top: 56px; }
+    .head { display: grid; gap: 14px; margin-bottom: 40px; max-width: 720px; }
+    .num { font-size: 14px; font-weight: 500; color: var(--pine); }
+    .head p { font-size: 20px; color: var(--pine); }
+
+    .tile { background: var(--mist); border-radius: var(--radius-md); padding: 28px; }
+    .tile--dark { background: var(--forest); color: var(--lime); }
+    .tile p + p { margin-top: 10px; }
+    .muted { color: var(--pine); }
+    .tile--dark .muted { color: var(--lime); opacity: 0.78; }
+
+    .grid { display: grid; gap: 16px; }
+    @media (min-width: 760px) {
+      .grid--2 { grid-template-columns: repeat(2, 1fr); }
+      .grid--3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+    /* 01 The idea ------------------------------------------------------------ */
+    .idea { display: grid; gap: 16px; }
+    @media (min-width: 860px) { .idea { grid-template-columns: 1.3fr 1fr; } }
+    .idea .tile--dark p.big { font-size: clamp(26px, 3.4vw, 38px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
+    .sdg { display: flex; gap: 12px; align-items: baseline; }
+    .sdg b { font-size: 56px; letter-spacing: -0.05em; line-height: 1; }
+
+    /* Diagrams: inline SVG, drawn in the palette. On a phone they keep their size and swipe sideways. */
+    .diagram { overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: thin; }
+    .diagram svg { display: block; width: 100%; height: auto; min-width: 760px; }
+    .diagram text { font-family: inherit; fill: var(--forest); }
+    .diagram .t-sm { font-size: 14px; fill: var(--pine); }
+    .diagram .t-md { font-size: 17px; font-weight: 500; }
+    .diagram .t-lg { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .diagram .t-code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 15px; }
+    .diagram .on-dark { fill: var(--lime); }
+    .diagram .d-ico { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .diagram .wire { fill: none; stroke: var(--pine); stroke-width: 2; }
+    .diagram .wire--back { stroke-dasharray: 6 6; }
+    .diagram .life { stroke: var(--pine); stroke-width: 2; stroke-dasharray: 2 8; stroke-linecap: round; opacity: 0.5; }
+    .swipe { display: none; margin-top: 8px; font-size: 13px; color: var(--pine); }
+    @media (max-width: 791px) { .swipe { display: block; } }
+    .caption-row { margin-top: 24px; display: grid; gap: 16px; }
+    @media (min-width: 760px) { .caption-row { grid-template-columns: repeat(3, 1fr); } }
+    .caption-row p { font-size: 15px; color: var(--pine); }
+    .caption-row b { display: block; color: var(--forest); font-size: 16px; }
+
+    /* Drawing in: wires trace themselves when the diagram scrolls in. */
+    .js .diagram.reveal .wire { stroke-dasharray: 1200; stroke-dashoffset: 1200; transition: stroke-dashoffset 1400ms var(--spring-smooth) 200ms; }
+    .js .diagram.reveal.is-in .wire { stroke-dashoffset: 0; }
+    .js .diagram.reveal.is-in .wire--back { stroke-dasharray: 6 6; }
+
+    .phones { margin-top: 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
+    .phone { margin: 0; }
+    .phone img { display: block; width: 100%; height: auto; border-radius: var(--radius-md); box-shadow: var(--lift); background: var(--mist); }
+    .phone figcaption { margin-top: 12px; font-size: 15px; font-weight: 700; }
+
+    /* 07 API ---------------------------------------------------------------- */
+    .api { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 15px; }
+    .api th { text-align: left; font-size: 13px; font-weight: 500; color: var(--pine); padding: 0 16px; }
+    .api td { background: var(--mist); padding: 12px 16px; vertical-align: top; }
+    .api td:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); white-space: nowrap; }
+    .api td:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+    .verb { display: inline-block; min-width: 62px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; text-align: center; margin-right: 8px; }
+    .verb--get { background: var(--paper); }
+    .verb--post { background: var(--lime); }
+    .verb--patch { background: var(--pine); color: var(--paper); }
+    .verb--delete { background: var(--forest); color: var(--lime); }
+    .api .lock { width: 16px; height: 16px; vertical-align: -3px; color: var(--pine); }
+    .table-scroll { overflow-x: auto; }
+    @media (max-width: 700px) {
+      .api thead { display: none; }
+      .api, .api tbody, .api tr, .api td { display: block; }
+      .api tr { margin-bottom: 8px; border-radius: var(--radius-sm); overflow: hidden; }
+      .api td, .api td:first-child, .api td:last-child { border-radius: 0; padding: 8px 16px; }
+      .api td:first-child { padding-top: 14px; }
+      .api td:last-child { padding-bottom: 14px; }
+    }
+    .codes { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* 09 Code map ----------------------------------------------------------- */
+    .tree { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+    .tree li { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 16px; padding: 12px 18px; border-radius: var(--radius-sm); background: var(--mist); font-size: 15px; }
+    .tree li.sub { margin-left: 24px; background: transparent; padding-top: 6px; padding-bottom: 6px; }
+    @media (max-width: 559px) { .tree li { grid-template-columns: 1fr; gap: 2px; } }
+    .tree code { font-weight: 700; }
+
+    /* 10 Design system ------------------------------------------------------ */
+    .swatches { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 760px) { .swatches { grid-template-columns: repeat(6, 1fr); } }
+    .swatch { border-radius: var(--radius-md); padding: 18px; min-height: 150px; display: grid; align-content: space-between; font-size: 14px; }
+    .swatch b { font-size: 17px; }
+    .type-row { display: grid; gap: 16px; margin-top: 16px; }
+    @media (min-width: 860px) { .type-row { grid-template-columns: 1.4fr 1fr; } }
+    .specimen { font-size: clamp(64px, 10vw, 120px); font-weight: 700; letter-spacing: -0.06em; line-height: 0.9; }
+    .rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+    .rules li { display: flex; gap: 10px; align-items: start; }
+    .rules svg { margin-top: 2px; }
+
+    .fab-demo {
+      width: 88px; height: 88px; border-radius: 50%; border: 0;
+      display: grid; place-items: center; color: var(--lime); cursor: pointer;
+      background: radial-gradient(circle at 34% 28%, #4f772d, #31572c 42%, #132a13 100%);
+      box-shadow: inset 0 2px 2px rgba(236,243,158,.35), inset 0 -6px 10px rgba(0,0,0,.35), 0 14px 26px -10px rgba(19,42,19,.6);
+      transition: transform 450ms var(--spring-smooth), box-shadow 160ms;
+    }
+    .fab-demo:hover { transform: scale(1.06); }
+    .fab-demo:active { transform: scale(0.94); box-shadow: inset 0 2px 2px rgba(236,243,158,.2), inset 0 -10px 14px rgba(0,0,0,.45), 0 6px 12px -8px rgba(19,42,19,.6); }
+    .fab-demo svg { width: 34px; height: 34px; }
+
+    /* 11 Decisions ---------------------------------------------------------- */
+    .decisions { display: grid; gap: 12px; }
+    @media (min-width: 760px) { .decisions { grid-template-columns: repeat(2, 1fr); } }
+    .decision { display: grid; gap: 8px; align-content: start; }
+    .decision .why { font-size: 15px; }
+
+    /* Closing --------------------------------------------------------------- */
+    .closing {
+      margin: 120px auto 32px;
+      background: var(--forest); color: var(--lime);
+      border-radius: var(--radius-lg); box-shadow: var(--lift);
+      padding: 72px 24px; display: grid; justify-items: center; gap: 20px; text-align: center;
+    }
+    .closing img { width: min(300px, 70%); height: auto; }
+    .closing p { font-size: clamp(22px, 3vw, 30px); font-weight: 500; letter-spacing: -0.02em; }
+    footer { padding: 0 0 40px; font-size: 14px; color: var(--pine); text-align: center; }
+
+    /* Scroll reveal: content is visible without JS; JS only adds the motion. */
+    .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity 600ms var(--spring-smooth), transform 800ms var(--spring-smooth); }
+    .js .reveal.is-in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .js .reveal { opacity: 1; transform: none; transition: none; }
+      .fab-demo, .toc a { transition: none; }
+      .js .diagram.reveal .wire { stroke-dashoffset: 0; transition: none; }
+    }
+
+    @media print {
+      .toc { display: none; }
+      .js .reveal { opacity: 1; transform: none; }
+      section { break-inside: avoid-page; padding-top: 48px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Lucide icons (same set as the app), as one sprite. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 9 5 0 9z" fill="#31572c"/></marker>
+    </defs>
+  </svg>
+
+  <header class="cover">
+    <div class="wrap">
+      <div class="cover__top">
+        <img class="cover__logo" src="../design-system/Wasted_Logo_Inverse.svg" alt="Wasted">
+        <span class="cover__tag">Web Development · Universidad Panamericana</span>
+      </div>
+      <h1>Design<br>documents</h1>
+      <p class="cover__lead">How Wasted works, followed through one water bottle: from the camera to the closest drop-off point.</p>
+      <div class="cover__meta">
+        <span class="chip">Final delivery · MERN</span>
+        <span class="chip chip--ghost">Andres Garcia Gonzalez</span>
+        <span class="chip chip--ghost">Zantiago Vargas Beltran</span>
+        <span class="chip chip--ghost">Pedro Chucuan Gerardo</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Contents">
+    <ol>
+      <li><a href="#idea">Idea</a></li>
+      <li><a href="#workflow">User workflow</a></li>
+      <li><a href="#screens">Screen map</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#scan">One scan</a></li>
+      <li><a href="#data">Data model</a></li>
+      <li><a href="#api">REST API</a></li>
+      <li><a href="#security">Security</a></li>
+      <li><a href="#code">Code map</a></li>
+      <li><a href="#design">Design system</a></li>
+      <li><a href="#decisions">Decisions</a></li>
+    </ol>
+  </nav>
+
+  <main class="wrap">
+
+    <!-- 01 -->
+    <section id="idea">
+      <div class="head reveal">
+        <span class="num">01 · The idea</span>
+        <h2>People want to recycle. They just don't know where.</h2>
+      </div>
+      <div class="idea">
+        <div class="tile tile--dark reveal">
+          <p class="big">Take a photo of what you are about to throw away. Wasted tells you what it is, how to prepare it and the closest authorised place that takes it.</p>
+        </div>
+        <div class="grid">
+          <div class="tile reveal">
+            <div class="sdg"><b>12</b><span>Responsible Consumption and Production</span></div>
+            <p class="muted" style="margin-top:8px">Main goal. Target 12.5: substantially reduce waste through recycling and reuse.</p>
+          </div>
+          <div class="tile reveal">
+            <div class="sdg"><b>11</b><span>Sustainable Cities and Communities</span></div>
+            <p class="muted" style="margin-top:8px">In part: the drop-off points are real sites from Jalisco's official register (SEMADET).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 -->
+    <section id="workflow">
+      <div class="head reveal">
+        <span class="num">02 · User workflow</span>
+        <h2>Five steps from trash to the right bin.</h2>
+        <p>The whole app exists to make step 3 take one tap.</p>
+      </div>
+
+      <div class="diagram reveal">
+        <svg viewBox="0 0 1000 340" role="img" aria-label="User workflow: Landing, Sign up, Scan, Result, History. From Result you can fix the category or scan again.">
+          <g text-anchor="middle">
+            <text class="t-lg" x="100" y="72">Landing</text>
+            <text class="t-lg" x="300" y="72">Sign up</text>
+            <text class="t-lg" x="500" y="72">Scan</text>
+            <text class="t-lg" x="700" y="72">Result</text>
+            <text class="t-lg" x="900" y="72">History</text>
+            <text class="t-sm" x="100" y="96">what it does</text>
+            <text class="t-sm" x="300" y="96">or log in</text>
+            <text class="t-sm" x="500" y="96">photo · gallery · text</text>
+            <text class="t-sm" x="700" y="96">bin + drop-off point</text>
+            <text class="t-sm" x="900" y="96">and Profile</text>
+          </g>
+
+          <path class="wire" d="M160 170 H240" marker-end="url(#arr)"/>
+          <path class="wire" d="M360 170 H428" marker-end="url(#arr)"/>
+          <path class="wire" d="M572 170 H640" marker-end="url(#arr)"/>
+          <path class="wire" d="M760 170 H840" marker-end="url(#arr)"/>
+          <path class="wire wire--back" d="M690 222 C 660 305, 540 305, 512 236" marker-end="url(#arr)"/>
+          <text class="t-sm" x="600" y="330" text-anchor="middle">scan again</text>
+
+          <circle cx="100" cy="170" r="50" fill="#eef2e4"/>
+          <use href="#i-home" class="d-ico" x="80" y="150" width="40" height="40" style="color:#132a13"/>
+          <circle cx="300" cy="170" r="50" fill="#eef2e4"/>
+          <use href="#i-user-plus" class="d-ico" x="280" y="150" width="40" height="40" style="color:#132a13"/>
+          <circle cx="500" cy="170" r="62" fill="#132a13"/>
+          <use href="#i-camera" class="d-ico" x="474" y="144" width="52" height="52" style="color:#ecf39e"/>
+          <circle cx="700" cy="170" r="50" fill="#eef2e4"/>
+          <use href="#i-check-circle" class="d-ico" x="680" y="150" width="40" height="40" style="color:#132a13"/>
+          <circle cx="900" cy="170" r="50" fill="#eef2e4"/>
+          <use href="#i-history" class="d-ico" x="880" y="150" width="40" height="40" style="color:#132a13"/>
+
+          <circle cx="740" cy="128" r="16" fill="#ecf39e"/>
+          <use href="#i-x" class="d-ico" x="731" y="119" width="18" height="18" style="color:#132a13"/>
+          <text class="t-sm" x="764" y="133">fix it</text>
+        </svg>
+      </div>
+      <p class="swipe">Swipe the diagram sideways.</p>
+
+      <div class="phones">
+        <figure class="phone reveal">
+          <img src="../client/public/img/landing-scan.jpg" alt="Scan screen: camera viewfinder with gallery and type buttons" width="780" height="1688" loading="lazy">
+          <figcaption>Scan</figcaption>
+        </figure>
+        <figure class="phone reveal">
+          <img src="../client/public/img/landing-result.jpg" alt="Result screen: water bottle, PET, 92% sure, nearest point at 0.8 km" width="780" height="1688" loading="lazy">
+          <figcaption>Result</figcaption>
+        </figure>
+        <figure class="phone reveal">
+          <img src="../client/public/img/landing-profile.jpg" alt="Profile screen: scan count, CO2 avoided and badges" width="780" height="1688" loading="lazy">
+          <figcaption>Profile</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 03 -->
+    <section id="screens">
+      <div class="head reveal">
+        <span class="num">03 · Screen map</span>
+        <h2>Seven screens. Three modules.</h2>
+        <p>Scan is the product; History and Profile support it. Search and the map are not separate modules: they live inside Scan and Result.</p>
+      </div>
+
+      <div class="diagram reveal">
+        <svg viewBox="0 0 1000 400" role="img" aria-label="Screen map: Landing leads to Register and Login. Both lead to Scan inside the logged-in area, with Result, History and Profile. Without a token you go back to Login.">
+          <text class="t-sm" x="40" y="40">Public</text>
+
+          <rect x="480" y="20" width="500" height="360" rx="28" fill="#eef2e4"/>
+          <use href="#i-lock" class="d-ico" x="504" y="38" width="22" height="22" style="color:#132a13"/>
+          <text class="t-md" x="534" y="56">Logged in</text>
+
+          <path class="wire" d="M200 188 C 230 150, 225 116, 258 114" marker-end="url(#arr)"/>
+          <path class="wire" d="M200 216 C 230 250, 225 288, 258 290" marker-end="url(#arr)"/>
+          <path class="wire" d="M420 112 C 470 112, 470 192, 518 192" marker-end="url(#arr)"/>
+          <path class="wire" d="M420 288 C 470 288, 470 210, 518 210" marker-end="url(#arr)"/>
+          <path class="wire" d="M680 200 H788" marker-end="url(#arr)"/>
+          <path class="wire" d="M870 134 V166" marker-end="url(#arr)"/>
+          <path class="wire wire--back" d="M640 168 C 660 112, 720 102, 788 102" marker-end="url(#arr)"/>
+          <path class="wire wire--back" d="M640 232 C 660 288, 720 298, 788 298" marker-end="url(#arr)"/>
+          <path class="wire wire--back" d="M482 352 C 450 352, 440 330, 422 316" marker-end="url(#arr)"/>
+          <text class="t-sm" x="430" y="378">no token</text>
+          <text class="t-sm" x="882" y="156">open</text>
+          <text class="t-sm" x="712" y="152" text-anchor="middle">nav</text>
+
+          <g text-anchor="middle">
+            <rect x="40" y="168" width="160" height="64" rx="32" fill="#eef2e4"/>
+            <text class="t-code" x="120" y="196">/</text><text class="t-sm" x="120" y="217">Landing</text>
+            <rect x="260" y="80" width="160" height="64" rx="32" fill="#eef2e4"/>
+            <text class="t-code" x="340" y="108">/register</text><text class="t-sm" x="340" y="129">Sign up</text>
+            <rect x="260" y="256" width="160" height="64" rx="32" fill="#eef2e4"/>
+            <text class="t-code" x="340" y="284">/login</text><text class="t-sm" x="340" y="305">Log in</text>
+
+            <rect x="520" y="168" width="160" height="64" rx="32" fill="#132a13"/>
+            <text class="t-code on-dark" x="600" y="196">/scan</text><text class="t-sm on-dark" x="600" y="217">Scan</text>
+            <rect x="790" y="168" width="160" height="64" rx="32" fill="#ffffff"/>
+            <text class="t-code" x="870" y="196">/result/:id</text><text class="t-sm" x="870" y="217">Result</text>
+            <rect x="790" y="70" width="160" height="64" rx="32" fill="#ffffff"/>
+            <text class="t-code" x="870" y="98">/history</text><text class="t-sm" x="870" y="119">History</text>
+            <rect x="790" y="266" width="160" height="64" rx="32" fill="#ffffff"/>
+            <text class="t-code" x="870" y="294">/profile</text><text class="t-sm" x="870" y="315">Profile</text>
+          </g>
+        </svg>
+      </div>
+      <p class="swipe">Swipe the diagram sideways.</p>
+
+    </section>
+
+    <!-- 04 -->
+    <section id="architecture">
+      <div class="head reveal">
+        <span class="num">04 · Architecture</span>
+        <h2>One server in the middle.</h2>
+        <p>The phone only talks to our Express server. The server holds every key and talks to the outside world.</p>
+      </div>
+
+
+      <div class="diagram reveal">
+        <svg viewBox="0 0 1000 420" role="img" aria-label="Architecture: the browser talks only to the Express server, which talks to MongoDB Atlas, the Gemini API and the SEMADET map server.">
+          <path class="wire" d="M212 210 H366" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text class="t-sm" x="290" y="196" text-anchor="middle">JSON + token</text>
+          <path class="wire" d="M632 160 C 695 160, 695 72, 748 72" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text class="t-sm" x="760" y="146">Mongoose</text>
+          <path class="wire" d="M632 210 H748" marker-end="url(#arr)"/>
+          <text class="t-sm" x="690" y="198" text-anchor="middle">photo → item</text>
+          <path class="wire" d="M748 348 C 695 348, 695 260, 634 260" marker-end="url(#arr)"/>
+          <text class="t-sm" x="760" y="284">once, at start</text>
+
+          <rect x="50" y="70" width="150" height="280" rx="30" fill="#132a13"/>
+          <rect x="62" y="96" width="126" height="228" rx="18" fill="#ffffff"/>
+          <rect x="105" y="81" width="40" height="6" rx="3" fill="#ecf39e" opacity="0.5"/>
+          <use href="#i-camera" class="d-ico" x="103" y="168" width="44" height="44" style="color:#132a13"/>
+          <text class="t-md" x="125" y="246" text-anchor="middle">React</text>
+          <text class="t-lg" x="125" y="384" text-anchor="middle">Browser</text>
+          <text class="t-sm" x="125" y="406" text-anchor="middle">React 19 · Vite</text>
+
+          <rect x="380" y="110" width="240" height="200" rx="28" fill="#132a13"/>
+          <use href="#i-server" class="d-ico" x="476" y="136" width="48" height="48" style="color:#ecf39e"/>
+          <text class="t-lg on-dark" x="500" y="222" text-anchor="middle">Express API</text>
+          <text class="t-sm on-dark" x="500" y="246" text-anchor="middle" opacity="0.8">Node · Render</text>
+          <rect x="432" y="266" width="136" height="28" rx="14" fill="#ecf39e"/>
+          <use href="#i-key" class="d-ico" x="444" y="272" width="16" height="16" style="color:#132a13"/>
+          <text x="466" y="285" font-size="13" font-weight="500">keys live here</text>
+
+          <rect x="760" y="30" width="210" height="84" rx="22" fill="#eef2e4"/>
+          <use href="#i-db" class="d-ico" x="780" y="52" width="40" height="40" style="color:#132a13"/>
+          <text class="t-md" x="836" y="68">MongoDB</text>
+          <text class="t-sm" x="836" y="90">users · scans</text>
+
+          <rect x="760" y="168" width="210" height="84" rx="22" fill="#eef2e4"/>
+          <use href="#i-spark" class="d-ico" x="780" y="190" width="40" height="40" style="color:#132a13"/>
+          <text class="t-md" x="836" y="206">Gemini</text>
+          <text class="t-sm" x="836" y="228">identifies the item</text>
+
+          <rect x="760" y="306" width="210" height="84" rx="22" fill="#eef2e4"/>
+          <use href="#i-pin" class="d-ico" x="780" y="328" width="40" height="40" style="color:#132a13"/>
+          <text class="t-md" x="836" y="344">SEMADET</text>
+          <text class="t-sm" x="836" y="366">524 drop-off points</text>
+        </svg>
+      </div>
+      <p class="swipe">Swipe the diagram sideways.</p>
+
+      <div class="caption-row">
+        <p class="reveal"><b>One door</b>Keys never reach the phone.</p>
+        <p class="reveal"><b>Points load once</b>Searching 524 in memory is instant.</p>
+        <p class="reveal"><b>Routes need no key</b>Maps and Waze open from plain links.</p>
+      </div>
+
+    </section>
+
+    <!-- 05 -->
+    <section id="scan">
+      <div class="head reveal">
+        <span class="num">05 · One scan, step by step</span>
+        <h2>The water bottle's trip.</h2>
+        <p>What happens between pressing the round button and seeing "PET · 0.8 km".</p>
+      </div>
+
+      <div class="diagram reveal">
+        <svg viewBox="0 0 1000 600" role="img" aria-label="Sequence of one scan between Phone, Server, Gemini and MongoDB, in eight steps.">
+          <style>.t-msg{font-size:15px;font-weight:500}</style>
+          <rect x="380" y="234" width="310" height="104" rx="16" fill="#ecf39e" opacity="0.6"/>
+
+          <line class="life" x1="110" y1="136" x2="110" y2="580"/>
+          <line class="life" x1="400" y1="136" x2="400" y2="580"/>
+          <line class="life" x1="670" y1="136" x2="670" y2="580"/>
+          <line class="life" x1="900" y1="136" x2="900" y2="580"/>
+
+          <circle cx="110" cy="56" r="36" fill="#eef2e4"/>
+          <use href="#i-phone" class="d-ico" x="94" y="40" width="32" height="32" style="color:#132a13"/>
+          <circle cx="400" cy="56" r="36" fill="#132a13"/>
+          <use href="#i-server" class="d-ico" x="384" y="40" width="32" height="32" style="color:#ecf39e"/>
+          <circle cx="670" cy="56" r="36" fill="#eef2e4"/>
+          <use href="#i-spark" class="d-ico" x="654" y="40" width="32" height="32" style="color:#132a13"/>
+          <circle cx="900" cy="56" r="36" fill="#eef2e4"/>
+          <use href="#i-db" class="d-ico" x="884" y="40" width="32" height="32" style="color:#132a13"/>
+          <g text-anchor="middle" class="t-md">
+            <text class="t-md" x="110" y="118">Phone</text>
+            <text class="t-md" x="400" y="118">Server</text>
+            <text class="t-md" x="670" y="118">Gemini</text>
+            <text class="t-md" x="900" y="118">MongoDB</text>
+          </g>
+
+          <path class="wire" d="M124 170 H386" marker-end="url(#arr)"/>
+          <text class="t-msg" x="255" y="158" text-anchor="middle">photo + token</text>
+
+          <path class="wire" d="M414 210 h40 v24 h-38" marker-end="url(#arr)"/>
+          <text class="t-msg" x="466" y="228">check token</text>
+
+          <path class="wire" d="M414 270 H656" marker-end="url(#arr)"/>
+          <text class="t-msg" x="535" y="258" text-anchor="middle">photo + answer shape</text>
+
+          <path class="wire wire--back" d="M656 316 H414" marker-end="url(#arr)"/>
+          <text class="t-msg" x="535" y="304" text-anchor="middle">"Water bottle" · PET · 92%</text>
+
+          <path class="wire" d="M414 376 H886" marker-end="url(#arr)"/>
+          <text class="t-msg" x="650" y="364" text-anchor="middle">save scan, not the photo</text>
+
+          <path class="wire wire--back" d="M386 430 H124" marker-end="url(#arr)"/>
+          <text class="t-msg" x="255" y="418" text-anchor="middle">201 · scan id</text>
+
+          <path class="wire" d="M124 490 H386" marker-end="url(#arr)"/>
+          <text class="t-msg" x="255" y="478" text-anchor="middle">PET + my location</text>
+
+          <path class="wire wire--back" d="M386 546 H124" marker-end="url(#arr)"/>
+          <text class="t-msg" x="255" y="534" text-anchor="middle">closest point · 0.8 km</text>
+
+          <g text-anchor="middle" font-size="13" font-weight="700">
+            <circle cx="110" cy="170" r="13" fill="#132a13"/><text class="on-dark" x="110" y="175">1</text>
+            <circle cx="400" cy="210" r="13" fill="#132a13"/><text class="on-dark" x="400" y="215">2</text>
+            <circle cx="400" cy="270" r="13" fill="#132a13"/><text class="on-dark" x="400" y="275">3</text>
+            <circle cx="670" cy="316" r="13" fill="#132a13"/><text class="on-dark" x="670" y="321">4</text>
+            <circle cx="400" cy="376" r="13" fill="#132a13"/><text class="on-dark" x="400" y="381">5</text>
+            <circle cx="400" cy="430" r="13" fill="#132a13"/><text class="on-dark" x="400" y="435">6</text>
+            <circle cx="110" cy="490" r="13" fill="#132a13"/><text class="on-dark" x="110" y="495">7</text>
+            <circle cx="400" cy="546" r="13" fill="#132a13"/><text class="on-dark" x="400" y="551">8</text>
+          </g>
+        </svg>
+      </div>
+      <p class="swipe">Swipe the diagram sideways.</p>
+
+    </section>
+
+    <!-- 06 -->
+    <section id="data">
+      <div class="head reveal">
+        <span class="num">06 · Data model</span>
+        <h2>Two collections. One owner.</h2>
+        <p>Every scan belongs to one user, and every query filters by that owner.</p>
+      </div>
+
+      <div class="diagram reveal">
+        <svg viewBox="0 0 1000 470" role="img" aria-label="Data model: one User has many Scans. Scan.user points to User._id.">
+          <rect x="60" y="30" width="320" height="308" rx="22" fill="#eef2e4"/>
+          <rect x="60" y="30" width="320" height="56" rx="22" fill="#132a13"/>
+          <rect x="60" y="64" width="320" height="22" fill="#132a13"/>
+          <text class="t-lg on-dark" x="84" y="66">User</text>
+          <use href="#i-user" class="d-ico" x="332" y="46" width="24" height="24" style="color:#ecf39e"/>
+          <rect x="72" y="88" width="296" height="38" rx="12" fill="#ecf39e"/>
+          <g>
+            <text class="t-code" x="84" y="113">_id</text><text class="t-sm" x="356" y="113" text-anchor="end">ObjectId</text>
+            <text class="t-code" x="84" y="153">name</text><text class="t-sm" x="356" y="153" text-anchor="end">text</text>
+            <text class="t-code" x="84" y="193">email</text><text class="t-sm" x="356" y="193" text-anchor="end">unique</text>
+            <text class="t-code" x="84" y="233">password</text><text class="t-sm" x="356" y="233" text-anchor="end">bcrypt hash</text>
+            <text class="t-code" x="84" y="273">city</text><text class="t-sm" x="356" y="273" text-anchor="end">gdl · zap</text>
+            <text class="t-code" x="84" y="313">createdAt</text><text class="t-sm" x="356" y="313" text-anchor="end">date</text>
+          </g>
+
+          <rect x="620" y="30" width="320" height="428" rx="22" fill="#eef2e4"/>
+          <rect x="620" y="30" width="320" height="56" rx="22" fill="#132a13"/>
+          <rect x="620" y="64" width="320" height="22" fill="#132a13"/>
+          <text class="t-lg on-dark" x="644" y="66">Scan</text>
+          <use href="#i-camera" class="d-ico" x="892" y="46" width="24" height="24" style="color:#ecf39e"/>
+          <rect x="632" y="128" width="296" height="38" rx="12" fill="#ecf39e"/>
+          <g>
+            <text class="t-code" x="644" y="113">_id</text><text class="t-sm" x="916" y="113" text-anchor="end">ObjectId</text>
+            <text class="t-code" x="644" y="153">user</text><text class="t-sm" x="916" y="153" text-anchor="end">→ User</text>
+            <text class="t-code" x="644" y="193">name</text><text class="t-sm" x="916" y="193" text-anchor="end">"Water bottle"</text>
+            <text class="t-code" x="644" y="233">category</text><text class="t-sm" x="916" y="233" text-anchor="end">PET, Glass… 9</text>
+            <text class="t-code" x="644" y="273">confidence</text><text class="t-sm" x="916" y="273" text-anchor="end">0 – 100</text>
+            <text class="t-code" x="644" y="313">description</text><text class="t-sm" x="916" y="313" text-anchor="end">text</text>
+            <text class="t-code" x="644" y="353">steps</text><text class="t-sm" x="916" y="353" text-anchor="end">list</text>
+            <text class="t-code" x="644" y="393">corrected</text><text class="t-sm" x="916" y="393" text-anchor="end">yes / no</text>
+            <text class="t-code" x="644" y="433">createdAt</text><text class="t-sm" x="916" y="433" text-anchor="end">date</text>
+          </g>
+
+          <path class="wire" d="M380 107 H500 V147 H618"/>
+          <line x1="392" y1="95" x2="392" y2="119" stroke="#31572c" stroke-width="2"/>
+          <path d="M598 147 L620 135 M598 147 L620 159" stroke="#31572c" stroke-width="2" fill="none"/>
+          <text class="t-md" x="500" y="88" text-anchor="middle">1 → many</text>
+        </svg>
+      </div>
+      <p class="swipe">Swipe the diagram sideways.</p>
+
+      <div class="tile reveal" style="margin-top:16px;display:flex;gap:14px;align-items:start">
+        <svg class="ico"><use href="#i-eye-off"/></svg>
+        <p><b>The photo is never stored.</b> Only what Gemini said about it. Less to protect, and the history still works.</p>
+      </div>
+    </section>
+
+    <!-- 07 -->
+    <section id="api">
+      <div class="head reveal">
+        <span class="num">07 · REST API</span>
+        <h2>Resources, verbs and status codes.</h2>
+        <p>Every answer is JSON. Every error is <code>{ "error": "message" }</code> that the screen can show as is.</p>
+      </div>
+      <div class="table-scroll reveal">
+        <table class="api">
+          <thead><tr><th>Route</th><th>Sends</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td><span class="verb verb--post">POST</span><code>/api/auth/register</code></td><td><code>{ name, email, password, city }</code></td><td><code>201 { token, user }</code></td></tr>
+            <tr><td><span class="verb verb--post">POST</span><code>/api/auth/login</code></td><td><code>{ email, password }</code></td><td><code>{ token, user }</code></td></tr>
+            <tr><td><span class="verb verb--get">GET</span><code>/api/users/me</code> <svg class="ico lock" aria-label="Needs login"><use href="#i-lock"/></svg></td><td>—</td><td>the user</td></tr>
+            <tr><td><span class="verb verb--patch">PATCH</span><code>/api/users/me</code> <svg class="ico lock" aria-label="Needs login"><use href="#i-lock"/></svg></td><td><code>{ name, email, city, password, currentPassword }</code></td><td>the updated user</td></tr>
+            <tr><td><span class="verb verb--delete">DELETE</span><code>/api/users/me</code> <svg class="ico lock" aria-label="Needs login"><use href="#i-lock"/></svg></td><td>—</td><td><code>204</code>, account and scans gone</td></tr>
+            <tr><td><span class="verb verb--post">POST</span><code>/api/scans</code> <svg class="ico lock" aria-label="Needs login"><use href="#i-lock"/></svg></td><td><code>{ image }</code> or <code>{ text }</code></td><td><code>201</code> the saved scan</td></tr>
+            <tr><td><span class="verb verb--get">GET</span><code>/api/scans</code> <svg class="ico lock" aria-label="Needs login"><use href="#i-lock"/></svg></td><td>—</td><td>the user's scans, newest first</td></tr>
+            <tr><td><span class="verb verb--get">GET</span><code>/api/scans/:id</code> <svg class="ico lock" aria-label="Needs login"><use href="#i-lock"/></svg></td><td>—</td><td>one scan</td></tr>
+            <tr><td><span class="verb verb--patch">PATCH</span><code>/api/scans/:id</code> <svg class="ico lock" aria-label="Needs login"><use href="#i-lock"/></svg></td><td><code>{ category }</code></td><td>the corrected scan</td></tr>
+            <tr><td><span class="verb verb--delete">DELETE</span><code>/api/scans/:id</code> <svg class="ico lock" aria-label="Needs login"><use href="#i-lock"/></svg></td><td>—</td><td><code>204</code></td></tr>
+            <tr><td><span class="verb verb--delete">DELETE</span><code>/api/scans</code> <svg class="ico lock" aria-label="Needs login"><use href="#i-lock"/></svg></td><td>—</td><td><code>204</code>, history wiped</td></tr>
+            <tr><td><span class="verb verb--get">GET</span><code>/api/points</code></td><td><code>?category=&amp;lat=&amp;lng=</code></td><td><code>{ name, address, distance, lat, lng }</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="codes reveal">
+        <span class="chip" style="background:var(--mist)">400 bad data</span>
+        <span class="chip" style="background:var(--mist)">401 log in again</span>
+        <span class="chip" style="background:var(--mist)">404 not found</span>
+        <span class="chip" style="background:var(--mist)">409 email taken</span>
+        <span class="chip" style="background:var(--mist)">502 Gemini failed</span>
+        <span class="chip" style="background:var(--mist)">503 no Gemini key</span>
+        <span class="chip" style="background:var(--mist)">500 our fault</span>
+      </div>
+    </section>
+
+    <!-- 08 -->
+    <section id="security">
+      <div class="head reveal">
+        <span class="num">08 · Security</span>
+        <h2>Nobody sees someone else's trash.</h2>
+      </div>
+
+      <div class="diagram reveal">
+        <svg viewBox="0 0 1000 390" role="img" aria-label="Security: on sign up the password goes through bcrypt and only the hash is saved. On every request the token passes requireAuth, which returns your own scans and answers 404 for anyone else's.">
+          <text class="t-sm" x="40" y="30">Sign up</text>
+          <path class="wire" d="M158 90 H352" marker-end="url(#arr)"/>
+          <path class="wire" d="M448 90 H642" marker-end="url(#arr)"/>
+          <circle cx="110" cy="90" r="40" fill="#eef2e4"/>
+          <use href="#i-key" class="d-ico" x="92" y="72" width="36" height="36" style="color:#132a13"/>
+          <circle cx="400" cy="90" r="40" fill="#132a13"/>
+          <use href="#i-hash" class="d-ico" x="382" y="72" width="36" height="36" style="color:#ecf39e"/>
+          <circle cx="690" cy="90" r="40" fill="#eef2e4"/>
+          <use href="#i-db" class="d-ico" x="672" y="72" width="36" height="36" style="color:#132a13"/>
+          <g text-anchor="middle">
+            <text class="t-md" x="110" y="158">password</text>
+            <text class="t-md" x="400" y="158">bcrypt</text>
+            <text class="t-md" x="690" y="158">only the hash</text>
+          </g>
+
+          <text class="t-sm" x="40" y="214">Every request</text>
+          <path class="wire" d="M158 275 H352" marker-end="url(#arr)"/>
+          <path class="wire" d="M448 262 C 540 262, 560 225, 650 225" marker-end="url(#arr)"/>
+          <path class="wire wire--back" d="M448 288 C 540 288, 560 330, 650 330" marker-end="url(#arr)"/>
+          <circle cx="110" cy="275" r="40" fill="#eef2e4"/>
+          <use href="#i-ticket" class="d-ico" x="92" y="257" width="36" height="36" style="color:#132a13"/>
+          <circle cx="400" cy="275" r="40" fill="#132a13"/>
+          <use href="#i-shield" class="d-ico" x="382" y="257" width="36" height="36" style="color:#ecf39e"/>
+          <circle cx="690" cy="225" r="32" fill="#ecf39e"/>
+          <use href="#i-check" class="d-ico" x="676" y="211" width="28" height="28" style="color:#132a13"/>
+          <circle cx="690" cy="330" r="32" fill="#eef2e4"/>
+          <use href="#i-x" class="d-ico" x="676" y="316" width="28" height="28" style="color:#132a13"/>
+          <g text-anchor="middle">
+            <text class="t-md" x="110" y="343">token · 7 days</text>
+            <text class="t-md" x="400" y="343">requireAuth</text>
+          </g>
+          <text class="t-md" x="740" y="231">your scans</text>
+          <text class="t-md" x="740" y="336">someone else's → 404</text>
+        </svg>
+      </div>
+      <p class="swipe">Swipe the diagram sideways.</p>
+
+      <div class="caption-row">
+        <p class="reveal"><b>Token = wristband</b>Shown on every request, valid 7 days.</p>
+        <p class="reveal"><b>Password change</b>Asks for the current one first.</p>
+        <p class="reveal"><b>Same error</b>Wrong email or wrong password look alike.</p>
+      </div>
+
+    </section>
+
+    <!-- 09 -->
+    <section id="code">
+      <div class="head reveal">
+        <span class="num">09 · Code map</span>
+        <h2>Where everything lives.</h2>
+        <p>One file per resource on the server, one file per screen on the client.</p>
+      </div>
+      <ul class="tree reveal">
+        <li><code>server.js</code><span>Starts Express, mounts the routes, serves React, handles every error.</span></li>
+        <li><code>models/</code><span>Mongoose schemas: <code>User.js</code>, <code>Scan.js</code>.</span></li>
+        <li><code>middleware/auth.js</code><span><code>requireAuth</code>: checks the token, sets <code>req.userId</code>.</span></li>
+        <li><code>routes/</code><span><code>authRoutes</code>, <code>userRoutes</code>, <code>scanRoutes</code>, <code>pointsRoutes</code>.</span></li>
+        <li><code>services/</code><span>Talks to the outside: <code>gemini-service.js</code>, <code>points-service.js</code>.</span></li>
+        <li><code>client/src/App.jsx</code><span>The routes and the <code>Private</code> guard.</span></li>
+        <li><code>client/src/api.js</code><span>Every fetch goes through here: adds the token, reads errors, logs out on 401.</span></li>
+        <li><code>client/src/pages/</code><span>Landing, Register, Login, Scan, Result, History, Profile.</span></li>
+        <li><code>client/src/components/</code><span><code>AppLayout</code> (top bar and navigation), <code>Icon</code>.</span></li>
+        <li><code>client/src/wasted.css</code><span>The design system as CSS: tokens, surfaces, motion.</span></li>
+      </ul>
+    </section>
+
+    <!-- 10 -->
+    <section id="design">
+      <div class="head reveal">
+        <span class="num">10 · Design system</span>
+        <h2>Six greens. No borders.</h2>
+        <p>Groups are drawn with a contrasting surface, and each surface always takes the same text colour. Full rules in <code>design-system/DESIGN_SYSTEM.md</code>.</p>
+      </div>
+      <div class="swatches">
+        <div class="swatch reveal" style="background:#132a13;color:#ecf39e"><b>Forest</b><span>#132A13 · main text, dark surface</span></div>
+        <div class="swatch reveal" style="background:#31572c;color:#ffffff"><b>Pine</b><span>#31572C · secondary text, hover</span></div>
+        <div class="swatch reveal" style="background:#4f772d;color:#ffffff"><b>Moss</b><span>#4F772D · notices only</span></div>
+        <div class="swatch reveal" style="background:#eef2e4;color:#132a13"><b>Mist</b><span>#EEF2E4 · tiles, fields</span></div>
+        <div class="swatch reveal" style="background:#ecf39e;color:#132a13"><b>Lime</b><span>#ECF39E · on forest, small accents</span></div>
+        <div class="swatch reveal" style="background:#ffffff;color:#132a13;box-shadow:inset 0 0 0 1px #eef2e4"><b>Paper</b><span>#FFFFFF · page, dialogs</span></div>
+      </div>
+
+      <div class="type-row">
+        <div class="tile reveal">
+          <p class="muted">Satoshi · 400 / 500 / 700</p>
+          <p class="specimen">Aa</p>
+          <p class="muted">Titles at -0.04em tracking. Body 17 px, line height 1.55.</p>
+        </div>
+        <div class="tile tile--dark reveal" style="display:grid;gap:18px;justify-items:start">
+          <button class="fab-demo" type="button" aria-label="Try the scan button"><svg class="ico"><use href="#i-camera"/></svg></button>
+          <p><b>The scan button</b></p>
+          <p class="muted">Shaded like a sphere. It is the only primary action, so it is the only 3D thing in the app. Press it.</p>
+        </div>
+      </div>
+
+      <div class="grid grid--3" style="margin-top:16px">
+        <div class="tile reveal">
+          <h3>Contrast</h3>
+          <ul class="rules" style="margin-top:12px">
+            <li><svg class="ico"><use href="#i-check"/></svg>Mist + forest · 13.49</li>
+            <li><svg class="ico"><use href="#i-check"/></svg>Forest + lime · 13.07</li>
+            <li><svg class="ico"><use href="#i-check"/></svg>Moss + white · 5.24</li>
+          </ul>
+        </div>
+        <div class="tile reveal">
+          <h3>Motion</h3>
+          <p class="muted" style="margin-top:12px">Real springs sampled into CSS <code>linear()</code>: smooth for entrances, snappy for presses, bouncy only for rewards.</p>
+        </div>
+        <div class="tile reveal">
+          <h3>Never</h3>
+          <ul class="rules" style="margin-top:12px">
+            <li><svg class="ico"><use href="#i-x"/></svg>Lime as a large background</li>
+            <li><svg class="ico"><use href="#i-x"/></svg>Outlines to group things</li>
+            <li><svg class="ico"><use href="#i-x"/></svg>A notice that looks like content</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section id="decisions">
+      <div class="head reveal">
+        <span class="num">11 · Key decisions</span>
+        <h2>What we chose, and why.</h2>
+      </div>
+      <div class="decisions">
+        <div class="tile decision reveal"><h3>Three modules, not five</h3><p class="why muted">Search and the map became part of Scan and Result. Fewer places to look, one tap to scan.</p></div>
+        <div class="tile decision reveal"><h3>The photo is never saved</h3><p class="why muted">Privacy by default. A photo of a kitchen says more about a person than a bottle does.</p></div>
+        <div class="tile decision reveal"><h3>A text entrance</h3><p class="why muted">No camera, bad light or no permission: typing "milk carton" reaches the same Result.</p></div>
+        <div class="tile decision reveal"><h3>Several free AI models</h3><p class="why muted">If one is busy or out of quota, the next answers. The user never sees which one did.</p></div>
+        <div class="tile decision reveal"><h3>The user can correct the AI</h3><p class="why muted">Below 70% confidence we warn. "No" fixes the category, saves it and finds a new point.</p></div>
+        <div class="tile decision reveal"><h3>Official data for the points</h3><p class="why muted">SEMADET's register is public and free. Real authorised sites, not a list we made up.</p></div>
+      </div>
+    </section>
+
+    <div class="closing reveal">
+      <img src="../design-system/Wasted_Logo_Inverse.svg" alt="Wasted">
+      <p>throw it right</p>
+    </div>
+  </main>
+
+  <footer>Live site: <a href="https://wasted-webdev-project.onrender.com">wasted-webdev-project.onrender.com</a> · Repository: <a href="https://github.com/zantiagoup/Wasted">github.com/zantiagoup/Wasted</a></footer>
+
+  <script>
+    // Reveal blocks as they scroll in, and highlight the current section in the contents bar.
+    document.documentElement.classList.add('js');
+
+    const revealer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          revealer.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal').forEach(function (el) { revealer.observe(el); });
+
+    const links = document.querySelectorAll('.toc a');
+    const marker = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (link) {
+          const here = link.getAttribute('href') === '#' + entry.target.id;
+          link.classList.toggle('is-here', here);
+          if (here) link.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('main section').forEach(function (s) { marker.observe(s); });
+  </script>
+</body>
+</html>
