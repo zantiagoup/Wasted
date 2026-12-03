@@ -1,8 +1,7 @@
 # Wasted
 
-Photograph what you are about to throw away. Wasted identifies the material, tells you which
-category it belongs to in your locality, how to prepare it, and where the nearest authorised
-drop-off point is.
+Wasted identifies an item from a photo or a description and returns its material, its waste
+category in Guadalajara or Zapopan, the preparation steps and the nearest authorised drop-off point.
 
 Final project for **Web Development**, Universidad Panamericana Guadalajara.
 Andres Garcia Gonzalez · Zantiago Vargas Beltran · Pedro Chucuan Gerardo.
@@ -44,9 +43,8 @@ Scan, Result, History and Profile need a logged-in user; without one, the app se
 
 ### Navigation
 
-Three modules, and deliberately no more. A pill on the left holds the two secondary ones —
-Profile then History, in that order so History sits closer to the thumb — and Scan is the round
-button on the right, because it is the only thing the app really does. On the Scan screen that
+Three modules. A pill on the left holds Profile and History (History is closer to the thumb), and
+Scan is the round button on the right because it is the primary action. On the Scan screen that
 same button becomes the shutter, so taking a photo costs one tap from anywhere in the app.
 
 Search is not a module: when there is no photo, the text entry inside Scan leads to the same

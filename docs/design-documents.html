@@ -288,7 +288,7 @@
         <span class="cover__tag">Web Development · Universidad Panamericana</span>
       </div>
       <h1>Design<br>documents</h1>
-      <p class="cover__lead">How Wasted works, followed through one water bottle: from the camera to the closest drop-off point.</p>
+      <p class="cover__lead">How Wasted works: screens, architecture, data, API and security. Examples follow one scan of a water bottle.</p>
       <div class="cover__meta">
         <span class="chip">Final delivery · MERN</span>
         <span class="chip chip--ghost">Andres Garcia Gonzalez</span>
@@ -321,20 +321,20 @@
     <section id="idea">
       <div class="head reveal">
         <span class="num">01 · The idea</span>
-        <h2>People want to recycle. They just don't know where.</h2>
+        <h2>Problem and solution.</h2>
       </div>
       <div class="idea">
         <div class="tile tile--dark reveal">
-          <p class="big">Take a photo of what you are about to throw away. Wasted tells you what it is, how to prepare it and the closest authorised place that takes it.</p>
+          <p class="big">The user photographs or describes an item. Wasted returns the material, its category, the preparation steps and the closest authorised drop-off point.</p>
         </div>
         <div class="grid">
           <div class="tile reveal">
             <div class="sdg"><b>12</b><span>Responsible Consumption and Production</span></div>
-            <p class="muted" style="margin-top:8px">Main goal. Target 12.5: substantially reduce waste through recycling and reuse.</p>
+            <p class="muted" style="margin-top:8px">Main goal. Target 12.5: reduce waste generation through recycling and reuse.</p>
           </div>
           <div class="tile reveal">
             <div class="sdg"><b>11</b><span>Sustainable Cities and Communities</span></div>
-            <p class="muted" style="margin-top:8px">In part: the drop-off points are real sites from Jalisco's official register (SEMADET).</p>
+            <p class="muted" style="margin-top:8px">Partly: the drop-off points come from Jalisco's official register (SEMADET).</p>
           </div>
         </div>
       </div>
@@ -344,8 +344,8 @@
     <section id="workflow">
       <div class="head reveal">
         <span class="num">02 · User workflow</span>
-        <h2>Five steps from trash to the right bin.</h2>
-        <p>The whole app exists to make step 3 take one tap.</p>
+        <h2>User workflow.</h2>
+        <p>Five steps, from opening the app to reaching the drop-off point. Step 3 takes one tap.</p>
       </div>
 
       <div class="diagram reveal">
@@ -408,8 +408,8 @@
     <section id="wireframes">
       <div class="head reveal">
         <span class="num">03 · Wireframes</span>
-        <h2>Every screen, before the paint.</h2>
-        <p>The layout of each screen as blocks: dark is the main thing, light groups the rest.</p>
+        <h2>Wireframes.</h2>
+        <p>Layout of each screen. Dark blocks are the primary content; light blocks group secondary content.</p>
       </div>
       <div class="wfs">
         <figure class="wf reveal">
@@ -482,8 +482,8 @@
     <section id="screens">
       <div class="head reveal">
         <span class="num">04 · Screen map</span>
-        <h2>Seven screens. Three modules.</h2>
-        <p>Scan is the product; History and Profile support it. Search and the map are not separate modules: they live inside Scan and Result.</p>
+        <h2>Screen map.</h2>
+        <p>Seven screens in three modules: Scan, History and Profile. Text search is part of Scan; the drop-off point is part of Result.</p>
       </div>
 
       <div class="diagram reveal">
@@ -534,8 +534,8 @@
     <section id="architecture">
       <div class="head reveal">
         <span class="num">05 · Architecture</span>
-        <h2>One server in the middle.</h2>
-        <p>The phone only talks to our Express server. The server holds every key and talks to the outside world.</p>
+        <h2>Architecture.</h2>
+        <p>The browser calls only the Express server. The server holds the API keys and calls MongoDB, Gemini and SEMADET.</p>
       </div>
 
 
@@ -585,9 +585,9 @@
       <p class="swipe">Swipe the diagram sideways.</p>
 
       <div class="caption-row">
-        <p class="reveal"><b>One door</b>Keys never reach the phone.</p>
-        <p class="reveal"><b>Points load once</b>Searching 524 in memory is instant.</p>
-        <p class="reveal"><b>Routes need no key</b>Maps and Waze open from plain links.</p>
+        <p class="reveal"><b>Keys on the server</b>The browser never receives an API key.</p>
+        <p class="reveal"><b>Points load once</b>524 points are downloaded at start and searched in memory.</p>
+        <p class="reveal"><b>Routes need no key</b>Google Maps and Waze open from plain links.</p>
       </div>
 
     </section>
@@ -596,8 +596,8 @@
     <section id="scan">
       <div class="head reveal">
         <span class="num">06 · One scan, step by step</span>
-        <h2>The water bottle's trip.</h2>
-        <p>What happens between pressing the round button and seeing "PET · 0.8 km".</p>
+        <h2>Sequence of one scan.</h2>
+        <p>Requests from pressing the scan button to showing the result and the closest point.</p>
       </div>
 
       <div class="diagram reveal">
@@ -669,8 +669,8 @@
     <section id="data">
       <div class="head reveal">
         <span class="num">07 · Data model</span>
-        <h2>Two collections. One owner.</h2>
-        <p>Every scan belongs to one user, and every query filters by that owner.</p>
+        <h2>Data model.</h2>
+        <p>Two MongoDB collections: User and Scan. Each scan belongs to one user, and every scan query filters by that user.</p>
       </div>
 
       <div class="diagram reveal">
@@ -718,7 +718,7 @@
 
       <div class="tile reveal" style="margin-top:16px;display:flex;gap:14px;align-items:start">
         <svg class="ico"><use href="#i-eye-off"/></svg>
-        <p><b>The photo is never stored.</b> Only what Gemini said about it. Less to protect, and the history still works.</p>
+        <p><b>The photo is not stored.</b> Only Gemini's answer is saved.</p>
       </div>
     </section>
 
@@ -726,8 +726,8 @@
     <section id="api">
       <div class="head reveal">
         <span class="num">08 · REST API</span>
-        <h2>Resources, verbs and status codes.</h2>
-        <p>Every answer is JSON. Every error is <code>{ "error": "message" }</code> that the screen can show as is.</p>
+        <h2>REST API.</h2>
+        <p>Responses are JSON. Errors return <code>{ "error": "message" }</code> with the matching status code.</p>
       </div>
       <div class="table-scroll reveal">
         <table class="api">
@@ -763,7 +763,7 @@
     <section id="security">
       <div class="head reveal">
         <span class="num">09 · Security</span>
-        <h2>Nobody sees someone else's trash.</h2>
+        <h2>Security.</h2>
       </div>
 
       <div class="diagram reveal">
@@ -806,9 +806,9 @@
       <p class="swipe">Swipe the diagram sideways.</p>
 
       <div class="caption-row">
-        <p class="reveal"><b>Token = wristband</b>Shown on every request, valid 7 days.</p>
-        <p class="reveal"><b>Password change</b>Asks for the current one first.</p>
-        <p class="reveal"><b>Same error</b>Wrong email or wrong password look alike.</p>
+        <p class="reveal"><b>JWT</b>Sent on every request, valid for 7 days.</p>
+        <p class="reveal"><b>Password change</b>Requires the current password.</p>
+        <p class="reveal"><b>Same error</b>A wrong email and a wrong password return the same message.</p>
       </div>
 
     </section>
@@ -817,8 +817,8 @@
     <section id="code">
       <div class="head reveal">
         <span class="num">10 · Code map</span>
-        <h2>Where everything lives.</h2>
-        <p>One file per resource on the server, one file per screen on the client.</p>
+        <h2>Code map.</h2>
+        <p>Server: one file per resource. Client: one file per screen.</p>
       </div>
       <ul class="tree reveal">
         <li><code>server.js</code><span>Starts Express, mounts the routes, serves React, handles every error.</span></li>
@@ -838,8 +838,8 @@
     <section id="design">
       <div class="head reveal">
         <span class="num">11 · Design system</span>
-        <h2>Six greens. No borders.</h2>
-        <p>Groups are drawn with a contrasting surface, and each surface always takes the same text colour. Full rules in <code>design-system/DESIGN_SYSTEM.md</code>.</p>
+        <h2>Design system.</h2>
+        <p>Six colours on one green axis. Groups use a contrasting surface instead of a border, and each surface has a fixed text colour. Full rules in <code>design-system/DESIGN_SYSTEM.md</code>.</p>
       </div>
       <div class="swatches">
         <div class="swatch reveal" style="background:#132a13;color:#ecf39e"><b>Forest</b><span>#132A13 · main text, dark surface</span></div>
@@ -859,7 +859,7 @@
         <div class="tile tile--dark reveal" style="display:grid;gap:18px;justify-items:start">
           <button class="fab-demo" type="button" aria-label="Try the scan button"><svg class="ico"><use href="#i-camera"/></svg></button>
           <p><b>The scan button</b></p>
-          <p class="muted">Shaded like a sphere. It is the only primary action, so it is the only 3D thing in the app. Press it.</p>
+          <p class="muted">Shaded as a sphere because it is the only primary action. Click it to see the pressed state.</p>
         </div>
       </div>
 
@@ -874,7 +874,7 @@
         </div>
         <div class="tile reveal">
           <h3>Motion</h3>
-          <p class="muted" style="margin-top:12px">Real springs sampled into CSS <code>linear()</code>: smooth for entrances, snappy for presses, bouncy only for rewards.</p>
+          <p class="muted" style="margin-top:12px">Spring curves sampled into CSS <code>linear()</code>: one for entrances, one for presses, one for rewards.</p>
         </div>
         <div class="tile reveal">
           <h3>Never</h3>
@@ -891,21 +891,20 @@
     <section id="decisions">
       <div class="head reveal">
         <span class="num">12 · Key decisions</span>
-        <h2>What we chose, and why.</h2>
+        <h2>Key decisions.</h2>
       </div>
       <div class="decisions">
-        <div class="tile decision reveal"><h3>Three modules, not five</h3><p class="why muted">Search and the map became part of Scan and Result. Fewer places to look, one tap to scan.</p></div>
-        <div class="tile decision reveal"><h3>The photo is never saved</h3><p class="why muted">Privacy by default. A photo of a kitchen says more about a person than a bottle does.</p></div>
-        <div class="tile decision reveal"><h3>A text entrance</h3><p class="why muted">No camera, bad light or no permission: typing "milk carton" reaches the same Result.</p></div>
-        <div class="tile decision reveal"><h3>Several free AI models</h3><p class="why muted">If one is busy or out of quota, the next answers. The user never sees which one did.</p></div>
-        <div class="tile decision reveal"><h3>The user can correct the AI</h3><p class="why muted">Below 70% confidence we warn. "No" fixes the category, saves it and finds a new point.</p></div>
-        <div class="tile decision reveal"><h3>Official data for the points</h3><p class="why muted">SEMADET's register is public and free. Real authorised sites, not a list we made up.</p></div>
+        <div class="tile decision reveal"><h3>Three modules, not five</h3><p class="why muted">Search and the map became part of Scan and Result, so scanning takes one tap from any screen.</p></div>
+        <div class="tile decision reveal"><h3>The photo is never saved</h3><p class="why muted">A photo can show more than the item. Only the result is saved.</p></div>
+        <div class="tile decision reveal"><h3>A text entrance</h3><p class="why muted">Without a camera or camera permission, the user can type the item and reach the same Result.</p></div>
+        <div class="tile decision reveal"><h3>Several free AI models</h3><p class="why muted">Models are tried in order. If one is busy, out of quota or slower than 15 s, the next one answers.</p></div>
+        <div class="tile decision reveal"><h3>The user can correct the AI</h3><p class="why muted">Below 70% confidence the result shows a warning. "No" lets the user pick the category; it is saved and the point is looked up again.</p></div>
+        <div class="tile decision reveal"><h3>Official data for the points</h3><p class="why muted">SEMADET's register is public, free and lists authorised sites only.</p></div>
       </div>
     </section>
 
     <div class="closing reveal">
       <img src="../design-system/Wasted_Logo_Inverse.svg" alt="Wasted">
-      <p>throw it right</p>
     </div>
   </main>
 
