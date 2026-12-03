@@ -20,7 +20,8 @@ written proposal, with the professor's observations and the privacy decisions, i
 
 - **Design documents** (workflow, screen map, architecture, scan sequence, data model, REST API,
   security, design system): open `docs/design-documents.html` in a browser.
-- **Project spec and compliance check**: `SPEC.md`.
+- **Project spec**: the professor's PDF is `docs/projectspec.pdf`, transcribed and checked in `SPEC.md`.
+- **What is done and what is missing**: `docs/CHECKLIST.md`.
 - **Team development log, day by day**: `docs/DEV_LOG.md`.
 - **Conclusions** (challenges, changes, reflection, personal sections): `docs/CONCLUSIONS.md`.
 - **In-code**: every route, model, service and screen carries comments that say what it does and why.

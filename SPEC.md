@@ -1,6 +1,6 @@
 # Project Spec: Web Development (SDG project)
 
-Source: `~/Downloads/projectspec.pdf` (6 pages), transcribed in full below, followed by a
+Source: `docs/projectspec.pdf` (6 pages, as published by the professor), transcribed in full below, followed by a
 requirement-by-requirement check of Wasted against it (audited 2026-12-03).
 
 ---
@@ -199,6 +199,8 @@ Also required:
 
 ## 3. Compliance check (2026-12-03)
 
+The live to-do list is `docs/CHECKLIST.md`.
+
 Legend: ✅ met · ⚠️ partly met or needs proof · ❌ missing.
 
 ### Final project, technical
@@ -236,10 +238,10 @@ Legend: ✅ met · ⚠️ partly met or needs proof · ❌ missing.
 |---|---|---|
 | Unique GitHub repo | ✅ | `zantiagoup/Wasted` |
 | Proposal (≥3 pages) | ✅ | `entregables/wasted_FixedProposal.pdf` |
-| **Team dev log, by day** | ❌ | `dev-logs/` holds three *personal* logs, only for Entrega 1 (10-Sep). No day-by-day team log |
+| **Team dev log, by day** | ✅ | `docs/DEV_LOG.md` |
 | **Personal logs for beta and final** | ❌ | Only Entrega 1 versions exist |
-| **Design documents compilation** | ⚠️ | Only `DESIGN_SYSTEM.md`. Missing sketches, architecture diagram, user workflow |
-| **Final conclusions document** | ❌ | Not in the repo: challenges, changes, real-life reflection, personal section per member |
+| **Design documents compilation** | ✅ | `docs/design-documents.html`: wireframes, workflow, architecture, sequence, data model |
+| **Final conclusions document** | ⚠️ | `docs/CONCLUSIONS.md`: sections 1–4 done; each member's personal section still to write |
 | Presentation | ⚠️ | Not in the repo (may live elsewhere) |
 | Peer critique of others | ⚠️ | Outside the repo; can't verify |
 | Everyone works | ⚠️ | Git authors: zantiagoup 12, AndresGG 12, Pedro 0 commits. Pedro's work must show in his personal section |
