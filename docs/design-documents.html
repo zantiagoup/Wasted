@@ -188,13 +188,6 @@
     }
     .codes { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; }
 
-    /* 09 Code map ----------------------------------------------------------- */
-    .tree { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-    .tree li { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 16px; padding: 12px 18px; border-radius: var(--radius-sm); background: var(--mist); font-size: 15px; }
-    .tree li.sub { margin-left: 24px; background: transparent; padding-top: 6px; padding-bottom: 6px; }
-    @media (max-width: 559px) { .tree li { grid-template-columns: 1fr; gap: 2px; } }
-    .tree code { font-weight: 700; }
-
     /* 10 Design system ------------------------------------------------------ */
     .swatches { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     @media (min-width: 760px) { .swatches { grid-template-columns: repeat(6, 1fr); } }
@@ -309,7 +302,6 @@
       <li><a href="#data">Data model</a></li>
       <li><a href="#api">REST API</a></li>
       <li><a href="#security">Security</a></li>
-      <li><a href="#code">Code map</a></li>
       <li><a href="#design">Design system</a></li>
       <li><a href="#decisions">Decisions</a></li>
     </ol>
@@ -814,30 +806,9 @@
     </section>
 
     <!-- 10 -->
-    <section id="code">
-      <div class="head reveal">
-        <span class="num">10 · Code map</span>
-        <h2>Code map.</h2>
-        <p>Server: one file per resource. Client: one file per screen.</p>
-      </div>
-      <ul class="tree reveal">
-        <li><code>server.js</code><span>Starts Express, mounts the routes, serves React, handles every error.</span></li>
-        <li><code>models/</code><span>Mongoose schemas: <code>User.js</code>, <code>Scan.js</code>.</span></li>
-        <li><code>middleware/auth.js</code><span><code>requireAuth</code>: checks the token, sets <code>req.userId</code>.</span></li>
-        <li><code>routes/</code><span><code>authRoutes</code>, <code>userRoutes</code>, <code>scanRoutes</code>, <code>pointsRoutes</code>.</span></li>
-        <li><code>services/</code><span>Talks to the outside: <code>gemini-service.js</code>, <code>points-service.js</code>.</span></li>
-        <li><code>client/src/App.jsx</code><span>The routes and the <code>Private</code> guard.</span></li>
-        <li><code>client/src/api.js</code><span>Every fetch goes through here: adds the token, reads errors, logs out on 401.</span></li>
-        <li><code>client/src/pages/</code><span>Landing, Register, Login, Scan, Result, History, Profile.</span></li>
-        <li><code>client/src/components/</code><span><code>AppLayout</code> (top bar and navigation), <code>Icon</code>.</span></li>
-        <li><code>client/src/wasted.css</code><span>The design system as CSS: tokens, surfaces, motion.</span></li>
-      </ul>
-    </section>
-
-    <!-- 11 -->
     <section id="design">
       <div class="head reveal">
-        <span class="num">11 · Design system</span>
+        <span class="num">10 · Design system</span>
         <h2>Design system.</h2>
         <p>Six colours on one green axis. Groups use a contrasting surface instead of a border, and each surface has a fixed text colour. Full rules in <code>design-system/DESIGN_SYSTEM.md</code>.</p>
       </div>
@@ -887,10 +858,10 @@
       </div>
     </section>
 
-    <!-- 12 -->
+    <!-- 11 -->
     <section id="decisions">
       <div class="head reveal">
-        <span class="num">12 · Key decisions</span>
+        <span class="num">11 · Key decisions</span>
         <h2>Key decisions.</h2>
       </div>
       <div class="decisions">
