@@ -4,6 +4,9 @@ import AppLayout from '../components/AppLayout.jsx';
 import Icon from '../components/Icon.jsx';
 import { api } from '../api.js';
 
+// History screen: every scan of the logged-in user as a card (GET /api/scans), plus the streak.
+// Each card opens its Result or deletes it (DELETE /api/scans/:id).
+
 // Counts the days in a row with at least one scan. If nothing was scanned today yet,
 // the streak is still alive, so we start counting from yesterday.
 function countStreak(scans) {

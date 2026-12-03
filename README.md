@@ -16,6 +16,13 @@ Live site: **https://wasted-webdev-project.onrender.com** (Express on Render's f
 written proposal, with the professor's observations and the privacy decisions, is
 `entregables/wasted_FixedProposal.pdf`.
 
+### Documentation
+
+- **Design documents** (workflow, screen map, architecture, scan sequence, data model, REST API,
+  security, design system): open `docs/design-documents.html` in a browser.
+- **Project spec and compliance check**: `SPEC.md`.
+- **In-code**: every route, model, service and screen carries comments that say what it does and why.
+
 ### Screens
 
 Every screen is a React page in `client/src/pages/`, and React Router decides which one to show.
@@ -23,7 +30,7 @@ Every screen is a React page in `client/src/pages/`, and React Router decides wh
 | Route | Page | What it is |
 |---|---|---|
 | `/` | `Landing.jsx` | A product page for computers: hero, two feature tiles, the authorised drop-off points, the way in and a footer. |
-| `/register` | `Register.jsx` | Creates the account: name, email, password and city. Nothing works without a city: every rule and every drop-off point depends on it. Also carries the desktop notice below. |
+| `/register` | `Register.jsx` | Creates the account: name, email, password and city. Nothing works without a city: every rule and every drop-off point depends on it. |
 | `/login` | `Login.jsx` | Email and password. |
 | `/scan` | `Scan.jsx` | The app itself. Viewfinder plus two alternate entrances for when there is no photo. The round button in the bar is the shutter here. |
 | `/result/:id` | `Result.jsx` | Material, category, confidence, preparation, the closest drop-off point and the route to it. "No" lets the user correct the category. |
@@ -56,7 +63,7 @@ services/            code that talks to outside APIs: Gemini and SEMADET
 client/              the React app (Vite)
   index.html         fonts, Bootstrap grid and the icon sprite
   src/api.js         every fetch to our server goes through here
-  src/components/    AppLayout (top bar + navigation), Icon, ViewportTip
+  src/components/    AppLayout (top bar + navigation), Icon
   src/pages/         one file per screen
   src/wasted.css     our design system, unchanged from the beta
 ```
@@ -104,18 +111,6 @@ is 13.07, AAA. The scale lives in a `--fab-scale` variable so hover and
 press compose with it instead of overwriting the transform, and a small left margin buys back
 the width the scale eats out of the gap next to the pill.
 
-### The desktop notice
-
-Set up shows a dialog when it is opened on a computer, explaining how to switch the browser into
-device emulation so the reviewer sees the phone layout the app ships with. It is informational
-only: `client/src/components/ViewportTip.jsx` touches nothing else.
-
-It uses a native `<dialog>`, so the focus trap, the Esc key and the inert background come from
-the browser. The trigger is `(hover: hover) and (pointer: fine)`, which asks whether the machine
-has a mouse rather than how wide the window is: a laptop with the window at 900px is still a
-computer. Device emulation reports a coarse pointer and no hover, so entering it closes the
-dialog on its own, which doubles as confirmation that it worked.
-
 ### Scanning with Gemini
 
 Scan has three ways in, and all three end in `POST /api/scans`, which saves the answer:
@@ -131,8 +126,8 @@ The server asks Gemini for a fixed JSON shape (name, category, confidence, descr
 and `client/src/pages/Result.jsx` fills the Result screen with it. Below 70% confidence the screen still
 says what we think it is, with a warning.
 
-The free models are tried in order: `gemini-3.8-flash`, `gemini-3.6-flash`,
-`gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`. If one is busy, out of quota, or takes more than
+The free models are tried in order: `gemini-3.8-flash`, `gemini-3.7-flash`,
+`gemini-3.6-flash`, `gemini-3.5-flash-lite` (`services/gemini-service.js`). If one is busy, out of quota, or takes more than
 15 seconds, the next one answers. A wrong key or a bad request stops right away.
 
 ### History, streak and corrections
@@ -194,7 +189,7 @@ Browser APIs: `getUserMedia` for the camera and `Geolocation` for the user's pos
 ### What is not wired up yet
 
 The category illustrations are flat placeholders that will be replaced by 3D renders exported as
-static images. The beta's static HTML version is kept in git under the tag `pre-mern`.
+static images. The beta's static HTML version is the commit `2c2c169`, the last one before the MERN migration.
 
 ### Running it locally
 

@@ -3,13 +3,17 @@ import { Link, useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import { api, saveSession } from '../api.js';
 
+// Log in screen. Sends the email and password to POST /api/auth/login, keeps the token
+// the server returns and opens Scan. If the server says no, its message shows under the button.
 export default function Login() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  // True while waiting for the server, so the button cannot be pressed twice.
   const [sending, setSending] = useState(false);
 
+  // This screen has no bottom navigation, so the body loses the space reserved for it.
   useEffect(function () {
     document.body.className = 'w-bare';
     return function () {
