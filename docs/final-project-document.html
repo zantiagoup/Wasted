@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wasted Final Project</title>
+  <meta name="description" content="Final project document for Wasted. Design documents, conclusions, team reflections, development log and delivery links.">
+  <link rel="icon" href="../design-system/Wasted_Icon.svg">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f%5B%5D=satoshi@400,500,700&display=swap">
+  <style>
+    /* Tokens: copied from design-system/DESIGN_SYSTEM.md and client/src/wasted.css. */
+    :root {
+      --forest: #132a13;
+      --pine: #31572c;
+      --moss: #4f772d;
+      --mist: #eef2e4;
+      --lime: #ecf39e;
+      --paper: #ffffff;
+      --radius-lg: 28px;
+      --radius-md: 22px;
+      --radius-sm: 14px;
+      --lift: 0 16px 34px -20px rgba(19, 42, 19, 0.4);
+      --spring-smooth: linear(0, 0.058, 0.182, 0.323, 0.458, 0.576, 0.674, 0.753, 0.814, 0.862, 0.898, 0.925, 0.946, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.995, 0.996, 0.997, 0.998, 0.999, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--forest);
+      font-family: "Satoshi", "Helvetica Neue", Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3 { margin: 0; letter-spacing: -0.04em; line-height: 1.05; }
+    h2 { font-size: clamp(32px, 5vw, 52px); font-weight: 700; }
+    h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    p { margin: 0; }
+    code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.86em; }
+    a { color: var(--pine); }
+    :focus-visible { outline: 3px solid var(--forest); outline-offset: 3px; }
+
+    .wrap { width: min(1120px, 100% - 32px); margin: 0 auto; }
+
+    /* Cover ---------------------------------------------------------------- */
+    .cover {
+      background: var(--forest);
+      color: var(--lime);
+      padding: 28px 0 72px;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    }
+    .cover__top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .cover__logo { width: 150px; height: auto; }
+    .cover h1 {
+      margin-top: 96px;
+      font-size: clamp(56px, 12vw, 148px);
+      font-weight: 700;
+      letter-spacing: -0.06em;
+    }
+    .cover__lead { margin-top: 24px; max-width: 34ch; font-size: clamp(19px, 2.4vw, 24px); }
+    .cover__meta { margin-top: 48px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 999px;
+      background: var(--lime); color: var(--forest);
+      font-size: 14px; font-weight: 500;
+    }
+    .chip--ghost { background: rgba(236, 243, 158, 0.12); color: var(--lime); }
+
+    /* Contents ------------------------------------------------------------- */
+    .toc {
+      position: sticky; top: 0; z-index: 5;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .toc ol {
+      list-style: none; margin: 0 auto; padding: 12px 0;
+      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+      width: min(1120px, 100% - 32px);
+    }
+    .toc a {
+      display: block; white-space: nowrap;
+      padding: 8px 14px; border-radius: 999px;
+      color: var(--pine); text-decoration: none; font-size: 14px; font-weight: 500;
+      transition: background 200ms, color 200ms;
+    }
+    .toc a:hover, .toc a.is-here { background: var(--forest); color: var(--lime); }
+
+    /* Sections ------------------------------------------------------------- */
+    section { padding: 96px 0 0; scroll-margin-top: 56px; }
+    .head { display: grid; gap: 14px; margin-bottom: 40px; max-width: 720px; }
+    .head p { font-size: 20px; color: var(--pine); }
+
+    .tile { background: var(--mist); border-radius: var(--radius-md); padding: 28px; }
+    .tile--dark { background: var(--forest); color: var(--lime); }
+    .tile p + p { margin-top: 10px; }
+    .muted { color: var(--pine); }
+    .tile--dark .muted { color: var(--lime); opacity: 0.78; }
+
+    .grid { display: grid; gap: 16px; }
+    @media (min-width: 760px) {
+      .grid--2 { grid-template-columns: repeat(2, 1fr); }
+      .grid--3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .ico { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+    /* The idea ------------------------------------------------------------ */
+    .idea { display: grid; gap: 16px; }
+    @media (min-width: 860px) { .idea { grid-template-columns: 1.3fr 1fr; } }
+    .idea .tile--dark p.big { font-size: clamp(26px, 3.4vw, 38px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
+    .sdg { display: flex; gap: 12px; align-items: baseline; }
+    .sdg b { font-size: 56px; letter-spacing: -0.05em; line-height: 1; }
+
+    /* Diagrams: inline SVG, drawn in the palette. On a phone they keep their size and swipe sideways. */
+    .diagram { overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: thin; }
+    .diagram svg { display: block; width: 100%; height: auto; min-width: 760px; }
+    .diagram text { font-family: inherit; fill: var(--forest); }
+    .diagram .t-sm { font-size: 14px; fill: var(--pine); }
+    .diagram .t-md { font-size: 17px; font-weight: 500; }
+    .diagram .t-lg { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .diagram .t-code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 15px; }
+    .diagram .on-dark { fill: var(--lime); }
+    .diagram .d-ico { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .diagram .wire { fill: none; stroke: var(--pine); stroke-width: 2; }
+    .diagram .wire--back { stroke-dasharray: 6 6; }
+    .diagram .life { stroke: var(--pine); stroke-width: 2; stroke-dasharray: 2 8; stroke-linecap: round; opacity: 0.5; }
+    .swipe { display: none; margin-top: 8px; font-size: 13px; color: var(--pine); }
+    @media (max-width: 791px) { .swipe { display: block; } }
+    .caption-row { margin-top: 24px; display: grid; gap: 16px; }
+    @media (min-width: 760px) { .caption-row { grid-template-columns: repeat(3, 1fr); } }
+    .caption-row p { font-size: 15px; color: var(--pine); }
+    .caption-row b { display: block; color: var(--forest); font-size: 16px; }
+
+    /* Drawing in: wires trace themselves when the diagram scrolls in. */
+    .js .diagram.reveal .wire { stroke-dasharray: 1200; stroke-dashoffset: 1200; transition: stroke-dashoffset 1400ms var(--spring-smooth) 200ms; }
+    .js .diagram.reveal.is-in .wire { stroke-dashoffset: 0; }
+    .js .diagram.reveal.is-in .wire--back { stroke-dasharray: 6 6; }
+
+    .phones { margin-top: 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
+    .phone { margin: 0; }
+    .phone img { display: block; width: 100%; height: auto; border-radius: var(--radius-md); box-shadow: var(--lift); background: var(--mist); }
+    .phone figcaption { margin-top: 12px; font-size: 15px; font-weight: 700; }
+
+
+    /* Wireframes ----------------------------------------------------------- */
+    .wfs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 16px; }
+    @media (min-width: 760px) { .wfs { grid-template-columns: repeat(4, 1fr); } }
+    @media (min-width: 1040px) { .wfs { grid-template-columns: repeat(7, 1fr); } }
+    .wf { margin: 0; }
+    .wf svg { display: block; width: 100%; height: auto; }
+    .wf figcaption { margin-top: 10px; font-size: 15px; font-weight: 700; text-align: center; }
+    .wf .frame { fill: var(--paper); stroke: var(--forest); stroke-width: 2; }
+    .wf .d { fill: var(--forest); }
+    .wf .f { fill: var(--mist); }
+    .wf .p { fill: var(--paper); }
+    .wf .s { fill: none; stroke: var(--pine); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .wf .l { fill: none; stroke: var(--pine); stroke-width: 4; stroke-linecap: round; opacity: 0.35; }
+    .wf .lime { fill: none; stroke: var(--lime); stroke-linecap: round; stroke-linejoin: round; }
+    .wf .limefill { fill: var(--lime); }
+    .wf .limeline { fill: none; stroke: var(--lime); stroke-width: 2; }
+
+    /* Design system ------------------------------------------------------ */
+    .swatches { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 760px) { .swatches { grid-template-columns: repeat(6, 1fr); } }
+    .swatch { border-radius: var(--radius-md); padding: 18px; min-height: 150px; display: grid; align-content: space-between; font-size: 14px; }
+    .swatch b { font-size: 17px; }
+    .type-row { display: grid; gap: 16px; margin-top: 16px; }
+    @media (min-width: 860px) { .type-row { grid-template-columns: 1.4fr 1fr; } }
+    .specimen { font-size: clamp(64px, 10vw, 120px); font-weight: 700; letter-spacing: -0.06em; line-height: 0.9; }
+    .rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+    .rules li { display: flex; gap: 10px; align-items: start; }
+    .rules svg { margin-top: 2px; }
+
+    .fab-demo {
+      width: 88px; height: 88px; border-radius: 50%; border: 0;
+      display: grid; place-items: center; color: var(--lime); cursor: pointer;
+      background: radial-gradient(circle at 34% 28%, #4f772d, #31572c 42%, #132a13 100%);
+      box-shadow: inset 0 2px 2px rgba(236,243,158,.35), inset 0 -6px 10px rgba(0,0,0,.35), 0 14px 26px -10px rgba(19,42,19,.6);
+      transition: transform 450ms var(--spring-smooth), box-shadow 160ms;
+    }
+    .fab-demo:hover { transform: scale(1.06); }
+    .fab-demo:active { transform: scale(0.94); box-shadow: inset 0 2px 2px rgba(236,243,158,.2), inset 0 -10px 14px rgba(0,0,0,.45), 0 6px 12px -8px rgba(19,42,19,.6); }
+    .fab-demo svg { width: 34px; height: 34px; }
+
+    /* Decisions ---------------------------------------------------------- */
+    .decisions { display: grid; gap: 12px; }
+    @media (min-width: 760px) { .decisions { grid-template-columns: repeat(2, 1fr); } }
+    .decision { display: grid; gap: 8px; align-content: start; }
+    .decision .why { font-size: 15px; }
+
+    /* Closing --------------------------------------------------------------- */
+    .closing {
+      margin: 120px auto 32px;
+      background: var(--forest); color: var(--lime);
+      border-radius: var(--radius-lg); box-shadow: var(--lift);
+      padding: 72px 24px; display: grid; justify-items: center; gap: 20px; text-align: center;
+    }
+    .closing img { width: min(300px, 70%); height: auto; }
+    .closing p { font-size: clamp(22px, 3vw, 30px); font-weight: 500; letter-spacing: -0.02em; }
+    footer { padding: 0 0 40px; font-size: 14px; color: var(--pine); text-align: center; }
+
+    /* Scroll reveal: content is visible without JS; JS only adds the motion. */
+    .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity 600ms var(--spring-smooth), transform 800ms var(--spring-smooth); }
+    .js .reveal.is-in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .js .reveal { opacity: 1; transform: none; transition: none; }
+      .fab-demo, .toc a { transition: none; }
+      .js .diagram.reveal .wire { stroke-dashoffset: 0; transition: none; }
+    }
+
+    @media print {
+      .toc { display: none; }
+      .js .reveal { opacity: 1; transform: none; }
+      section { break-inside: avoid-page; padding-top: 48px; }
+    }
+
+    /* Final document additions ------------------------------------------- */
+    .subhead { font-size: 22px; letter-spacing: -0.02em; margin: 48px 0 16px; }
+    .pair { display: grid; gap: 6px; align-content: start; }
+    .pair h3 { font-size: 18px; margin: 0; }
+    .pair p { margin: 0; font-size: 15px; }
+    .member h3 { font-size: 24px; letter-spacing: -0.02em; margin: 0 0 12px; }
+    .member p { margin: 0; font-size: 16px; line-height: 1.6; }
+    .member p + p { margin-top: 10px; }
+    .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+    .entry { display: grid; gap: 14px; }
+    @media (min-width: 860px) { .entry { grid-template-columns: 220px 1fr; gap: 32px; } }
+    .entry .when b { display: block; font-size: 20px; letter-spacing: -0.02em; }
+    .entry .when span { font-size: 14px; color: var(--pine); }
+    .entry ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 15px; }
+    .fix { margin-top: 12px; display: grid; gap: 6px; font-size: 14px; }
+    .fix div { background: var(--paper); border-radius: var(--radius-sm); padding: 10px 14px; }
+    .fix b { color: var(--forest); }
+    .reqs { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .reqs li { display: flex; gap: 10px; align-items: start; font-size: 16px; }
+    .reqs svg { flex: none; margin-top: 3px; }
+    .links a { color: var(--forest); font-weight: 500; }
+    .tile--dark.links a { color: var(--lime); }
+
+    @media print {
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .js .diagram.reveal .wire { stroke-dashoffset: 0; transition: none; }
+      .entry, .tile { break-inside: avoid; }
+      .closing { box-shadow: none; break-inside: avoid; }
+      footer { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Lucide icons (same set as the app), as one sprite. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 9 5 0 9z" fill="#31572c"/></marker>
+    </defs>
+  </svg>
+
+  <header class="cover">
+    <div class="wrap">
+      <div class="cover__top">
+        <img class="cover__logo" src="../design-system/Wasted_Logo_Inverse.svg" alt="Wasted">
+      </div>
+      <h1>Final project<br>document</h1>
+      <p class="cover__lead">How Wasted works, what we learned building it and everything the course asks for, in one place.</p>
+      <div class="cover__meta">
+        <span class="chip chip--ghost">Andres Garcia Gonzalez</span>
+        <span class="chip chip--ghost">Zantiago Vargas Beltran</span>
+        <span class="chip chip--ghost">Pedro Chucuan Gerardo</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Contents">
+    <ol>
+      <li><a href="#idea">Idea</a></li>
+      <li><a href="#workflow">User workflow</a></li>
+      <li><a href="#wireframes">Wireframes</a></li>
+      <li><a href="#screens">Screen map</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#scan">One scan</a></li>
+      <li><a href="#data">Data model</a></li>
+      <li><a href="#security">Security</a></li>
+      <li><a href="#design">Design system</a></li>
+      <li><a href="#decisions">Decisions</a></li>
+      <li><a href="#conclusions">Conclusions</a></li>
+      <li><a href="#team">Team</a></li>
+      <li><a href="#devlog">Dev log</a></li>
+      <li><a href="#delivery">Delivery</a></li>
+    </ol>
+  </nav>
+
+  <main class="wrap">
+
+    <section id="idea">
+      <div class="head reveal">
+        <h2>Problem and solution.</h2>
+      </div>
+      <div class="idea">
+        <div class="tile tile--dark reveal">
+          <p class="big">The user photographs or describes an item. Wasted returns the material, its category, the preparation steps and the closest authorised drop-off point.</p>
+        </div>
+        <div class="grid">
+          <div class="tile reveal">
+            <div class="sdg"><b>12</b><span>Responsible Consumption and Production</span></div>
+            <p class="muted" style="margin-top:8px">Main goal. Target 12.5 asks to reduce waste generation through recycling and reuse.</p>
+          </div>
+          <div class="tile reveal">
+            <div class="sdg"><b>11</b><span>Sustainable Cities and Communities</span></div>
+            <p class="muted" style="margin-top:8px">Partly covered, because the drop-off points come from Jalisco's official register (SEMADET).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow">
+      <div class="head reveal">
+        <h2>User workflow.</h2>
+        <p>Five steps take the user from opening the app to the drop-off point. Step 3 takes one tap.</p>
+      </div>
+
+      <div class="diagram reveal">
+        <svg viewBox="0 0 1000 340" role="img" aria-label="User workflow. Landing, Sign up, Scan, Result, History. From Result you can fix the category or scan again.">
+          <g text-anchor="middle">
+            <text class="t-lg" x="100" y="72">Landing</text>
+            <text class="t-lg" x="300" y="72">Sign up</text>
+            <text class="t-lg" x="500" y="72">Scan</text>
+            <text class="t-lg" x="700" y="72">Result</text>
+            <text class="t-lg" x="900" y="72">History</text>
+            <text class="t-sm" x="100" y="96">what it does</text>
+            <text class="t-sm" x="300" y="96">or log in</text>
+            <text class="t-sm" x="500" y="96">photo, gallery or text</text>
+            <text class="t-sm" x="700" y="96">bin and drop-off point</text>
+            <text class="t-sm" x="900" y="96">and Profile</text>
+          </g>
+
+          <path class="wire" d="M160 170 H240" marker-end="url(#arr)"/>
+          <path class="wire" d="M360 170 H428" marker-end="url(#arr)"/>
+          <path class="wire" d="M572 170 H640" marker-end="url(#arr)"/>
+          <path class="wire" d="M760 170 H840" marker-end="url(#arr)"/>
+          <path class="wire wire--back" d="M690 222 C 660 305, 540 305, 512 236" marker-end="url(#arr)"/>
+          <text class="t-sm" x="600" y="330" text-anchor="middle">scan again</text>
+
+          <circle cx="100" cy="170" r="50" fill="#eef2e4"/>
+          <use href="#i-home" class="d-ico" x="80" y="150" width="40" height="40" style="color:#132a13"/>
+          <circle cx="300" cy="170" r="50" fill="#eef2e4"/>
+          <use href="#i-user-plus" class="d-ico" x="280" y="150" width="40" height="40" style="color:#132a13"/>
+          <circle cx="500" cy="170" r="62" fill="#132a13"/>
+          <use href="#i-camera" class="d-ico" x="474" y="144" width="52" height="52" style="color:#ecf39e"/>
+          <circle cx="700" cy="170" r="50" fill="#eef2e4"/>
+          <use href="#i-check-circle" class="d-ico" x="680" y="150" width="40" height="40" style="color:#132a13"/>
+          <circle cx="900" cy="170" r="50" fill="#eef2e4"/>
+          <use href="#i-history" class="d-ico" x="880" y="150" width="40" height="40" style="color:#132a13"/>
+
+          <circle cx="740" cy="128" r="16" fill="#ecf39e"/>
+          <use href="#i-x" class="d-ico" x="731" y="119" width="18" height="18" style="color:#132a13"/>
+          <text class="t-sm" x="764" y="133">fix it</text>
+        </svg>
+      </div>
+      <p class="swipe">Swipe the diagram sideways.</p>
+
+      <div class="phones">
+        <figure class="phone reveal">
+          <img src="../client/public/img/landing-scan.jpg" alt="Scan screen with the camera viewfinder with gallery and type buttons" width="780" height="1688" loading="lazy">
+          <figcaption>Scan</figcaption>
+        </figure>
+        <figure class="phone reveal">
+          <img src="../client/public/img/landing-result.jpg" alt="Result screen for a water bottle, PET, 92% sure, nearest point at 0.8 km" width="780" height="1688" loading="lazy">
+          <figcaption>Result</figcaption>
+        </figure>
+        <figure class="phone reveal">
+          <img src="../client/public/img/landing-profile.jpg" alt="Profile screen with the scan count, CO2 avoided and badges" width="780" height="1688" loading="lazy">
+          <figcaption>Profile</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="wireframes">
+      <div class="head reveal">
+        <h2>Wireframes.</h2>
+        <p>The layout of each screen. Dark blocks hold the main content and light blocks group the rest.</p>
+      </div>
+      <div class="wfs">
+        <figure class="wf reveal">
+          <svg viewBox="0 0 180 360" role="img" aria-label="Wireframe of the Landing screen">
+            <rect class="frame" x="3" y="3" width="174" height="354" rx="26"/>
+            <rect class="s" x="18" y="20" width="12" height="14" rx="3"/><path class="l" d="M124 27H160"/>
+            <rect class="d" x="16" y="46" width="148" height="110" rx="14"/><path class="lime" stroke-width="8" d="M30 112H112"/><path class="lime" stroke-width="4" d="M30 132H92"/><rect class="f" x="16" y="166" width="70" height="80" rx="12"/><rect class="f" x="94" y="166" width="70" height="80" rx="12"/><circle class="s" cx="34" cy="186" r="8"/><circle class="s" cx="112" cy="186" r="8"/><path class="l" d="M26 214H74"/><path class="l" d="M26 226H74"/><path class="l" d="M104 214H152"/><path class="l" d="M104 226H152"/><path class="l" d="M16 266H140"/><path class="l" d="M16 280H108"/><rect class="d" x="16" y="300" width="148" height="34" rx="17"/>
+            
+          </svg>
+          <figcaption>Landing</figcaption>
+        </figure>
+        <figure class="wf reveal">
+          <svg viewBox="0 0 180 360" role="img" aria-label="Wireframe of the Register screen">
+            <rect class="frame" x="3" y="3" width="174" height="354" rx="26"/>
+            <rect class="s" x="18" y="20" width="12" height="14" rx="3"/><path class="l" d="M124 27H160"/>
+            <rect class="d" x="16" y="46" width="148" height="70" rx="14"/><path class="lime" stroke-width="8" d="M30 86H98"/><rect class="f" x="16" y="128" width="148" height="30" rx="10"/><rect class="f" x="16" y="166" width="148" height="30" rx="10"/><rect class="f" x="16" y="204" width="148" height="30" rx="10"/><rect class="f" x="16" y="242" width="148" height="30" rx="10"/><path class="l" d="M28 143H80"/><path class="l" d="M28 181H80"/><path class="l" d="M28 219H80"/><path class="l" d="M28 257H80"/><path class="s" d="M146 254l5 5 5-5"/><rect class="d" x="16" y="290" width="148" height="34" rx="17"/><path class="l" d="M46 342H134"/>
+            
+          </svg>
+          <figcaption>Register</figcaption>
+        </figure>
+        <figure class="wf reveal">
+          <svg viewBox="0 0 180 360" role="img" aria-label="Wireframe of the Log in screen">
+            <rect class="frame" x="3" y="3" width="174" height="354" rx="26"/>
+            <rect class="s" x="18" y="20" width="12" height="14" rx="3"/><path class="l" d="M124 27H160"/>
+            <rect class="d" x="16" y="46" width="148" height="110" rx="14"/><path class="lime" stroke-width="8" d="M30 112H98"/><path class="lime" stroke-width="4" d="M30 130H80"/><rect class="f" x="16" y="170" width="148" height="30" rx="10"/><rect class="f" x="16" y="208" width="148" height="30" rx="10"/><path class="l" d="M28 185H80"/><path class="l" d="M28 223H80"/><rect class="d" x="16" y="256" width="148" height="34" rx="17"/><path class="l" d="M40 310H140"/>
+            
+          </svg>
+          <figcaption>Log in</figcaption>
+        </figure>
+        <figure class="wf reveal">
+          <svg viewBox="0 0 180 360" role="img" aria-label="Wireframe of the Scan screen">
+            <rect class="frame" x="3" y="3" width="174" height="354" rx="26"/>
+            <rect class="s" x="18" y="20" width="12" height="14" rx="3"/><path class="l" d="M124 27H160"/>
+            <rect class="d" x="16" y="46" width="148" height="190" rx="14"/><path class="lime" stroke-width="3" d="M30 74V62h12M150 74V62h-12M30 208v12h12M150 208v12h-12"/><rect class="f" x="16" y="246" width="148" height="58" rx="12"/><circle class="s" cx="46" cy="266" r="9"/><circle class="s" cx="90" cy="266" r="9"/><circle class="s" cx="134" cy="266" r="9"/><path class="l" d="M36 289H56"/><path class="l" d="M80 289H100"/><path class="l" d="M124 289H144"/>
+            <rect class="f" x="30" y="318" width="70" height="26" rx="13"/><circle class="d" cx="130" cy="331" r="17"/>
+          </svg>
+          <figcaption>Scan</figcaption>
+        </figure>
+        <figure class="wf reveal">
+          <svg viewBox="0 0 180 360" role="img" aria-label="Wireframe of the Result screen">
+            <rect class="frame" x="3" y="3" width="174" height="354" rx="26"/>
+            <rect class="s" x="18" y="20" width="12" height="14" rx="3"/><path class="l" d="M124 27H160"/>
+            <rect class="d" x="16" y="46" width="148" height="84" rx="14"/><rect class="limefill" x="28" y="58" width="30" height="12" rx="6"/><path class="lime" stroke-width="8" d="M30 90H108"/><path class="lime" stroke-width="5" opacity="0.35" d="M30 114H150"/><path class="lime" stroke-width="5" d="M30 114H128"/><rect class="f" x="16" y="140" width="148" height="98" rx="12"/><circle class="s" cx="32" cy="156" r="6"/><path class="l" d="M44 156H100"/><rect class="p" x="28" y="176" width="42" height="24" rx="12"/><path class="l" d="M80 180H150"/><path class="l" d="M80 190H150"/><path class="l" d="M80 200H150"/><rect class="p" x="28" y="212" width="56" height="16" rx="8"/><rect class="p" x="92" y="212" width="56" height="16" rx="8"/><rect class="f" x="16" y="248" width="148" height="60" rx="12"/><path class="l" d="M28 268H150"/><path class="l" d="M28 280H150"/><path class="l" d="M28 292H110"/>
+            <rect class="f" x="30" y="318" width="70" height="26" rx="13"/><circle class="d" cx="130" cy="331" r="17"/>
+          </svg>
+          <figcaption>Result</figcaption>
+        </figure>
+        <figure class="wf reveal">
+          <svg viewBox="0 0 180 360" role="img" aria-label="Wireframe of the History screen">
+            <rect class="frame" x="3" y="3" width="174" height="354" rx="26"/>
+            <rect class="s" x="18" y="20" width="12" height="14" rx="3"/><path class="l" d="M124 27H160"/>
+            <rect class="d" x="16" y="46" width="148" height="56" rx="14"/><circle class="limeline" cx="38" cy="74" r="10"/><path class="lime" stroke-width="8" d="M58 70H100"/><path class="lime" stroke-width="4" d="M58 84H120"/><rect class="f" x="16" y="112" width="148" height="38" rx="12"/><circle class="s" cx="36" cy="131" r="9"/><path class="l" d="M54 127H130"/><path class="l" d="M54 137H100"/><rect class="f" x="16" y="158" width="148" height="38" rx="12"/><circle class="s" cx="36" cy="177" r="9"/><path class="l" d="M54 173H130"/><path class="l" d="M54 183H100"/><rect class="f" x="16" y="204" width="148" height="38" rx="12"/><circle class="s" cx="36" cy="223" r="9"/><path class="l" d="M54 219H130"/><path class="l" d="M54 229H100"/><rect class="f" x="16" y="250" width="148" height="38" rx="12"/><circle class="s" cx="36" cy="269" r="9"/><path class="l" d="M54 265H130"/><path class="l" d="M54 275H100"/>
+            <rect class="f" x="30" y="318" width="70" height="26" rx="13"/><circle class="d" cx="130" cy="331" r="17"/>
+          </svg>
+          <figcaption>History</figcaption>
+        </figure>
+        <figure class="wf reveal">
+          <svg viewBox="0 0 180 360" role="img" aria-label="Wireframe of the Profile screen">
+            <rect class="frame" x="3" y="3" width="174" height="354" rx="26"/>
+            <rect class="s" x="18" y="20" width="12" height="14" rx="3"/><path class="l" d="M124 27H160"/>
+            <rect class="d" x="16" y="46" width="148" height="80" rx="14"/><path class="lime" stroke-width="14" d="M32 86H70"/><path class="lime" stroke-width="4" d="M32 108H120"/><rect class="f" x="16" y="136" width="148" height="72" rx="12"/><path class="l" d="M28 154H90"/><path class="l" stroke-width="6" d="M28 172H152"/><path class="s" stroke-width="6" d="M28 172H76"/><circle class="s" cx="36" cy="192" r="7"/><circle class="s" cx="62" cy="192" r="7"/><circle class="s" cx="88" cy="192" r="7"/><circle class="s" cx="114" cy="192" r="7"/><circle class="s" cx="140" cy="192" r="7"/><rect class="f" x="16" y="218" width="148" height="88" rx="12"/><rect class="p" x="28" y="230" width="124" height="18" rx="9"/><rect class="p" x="28" y="254" width="124" height="18" rx="9"/><rect class="p" x="28" y="278" width="124" height="18" rx="9"/>
+            <rect class="f" x="30" y="318" width="70" height="26" rx="13"/><circle class="d" cx="130" cy="331" r="17"/>
+          </svg>
+          <figcaption>Profile</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="screens">
+      <div class="head reveal">
+        <h2>Screen map.</h2>
+        <p>Seven screens in three modules, Scan, History and Profile. Text search is part of Scan and the drop-off point is part of Result.</p>
+      </div>
+
+      <div class="diagram reveal">
+        <svg viewBox="0 0 1000 400" role="img" aria-label="Screen map. Landing leads to Register and Login. Both lead to Scan inside the logged-in area, with Result, History and Profile. Without a token you go back to Login.">
+          <text class="t-sm" x="40" y="40">Public</text>
+
+          <rect x="480" y="20" width="500" height="360" rx="28" fill="#eef2e4"/>
+          <use href="#i-lock" class="d-ico" x="504" y="38" width="22" height="22" style="color:#132a13"/>
+          <text class="t-md" x="534" y="56">Logged in</text>
+
+          <path class="wire" d="M200 188 C 230 150, 225 116, 258 114" marker-end="url(#arr)"/>
+          <path class="wire" d="M200 216 C 230 250, 225 288, 258 290" marker-end="url(#arr)"/>
+          <path class="wire" d="M420 112 C 470 112, 470 192, 518 192" marker-end="url(#arr)"/>
+          <path class="wire" d="M420 288 C 470 288, 470 210, 518 210" marker-end="url(#arr)"/>
+          <path class="wire" d="M680 200 H788" marker-end="url(#arr)"/>
+          <path class="wire" d="M870 134 V166" marker-end="url(#arr)"/>
+          <path class="wire wire--back" d="M640 168 C 660 112, 720 102, 788 102" marker-end="url(#arr)"/>
+          <path class="wire wire--back" d="M640 232 C 660 288, 720 298, 788 298" marker-end="url(#arr)"/>
+          <path class="wire wire--back" d="M482 352 C 450 352, 440 330, 422 316" marker-end="url(#arr)"/>
+          <text class="t-sm" x="430" y="378">no token</text>
+          <text class="t-sm" x="882" y="156">open</text>
+          <text class="t-sm" x="712" y="152" text-anchor="middle">nav</text>
+
+          <g text-anchor="middle">
+            <rect x="40" y="168" width="160" height="64" rx="32" fill="#eef2e4"/>
+            <text class="t-code" x="120" y="196">/</text><text class="t-sm" x="120" y="217">Landing</text>
+            <rect x="260" y="80" width="160" height="64" rx="32" fill="#eef2e4"/>
+            <text class="t-code" x="340" y="108">/register</text><text class="t-sm" x="340" y="129">Sign up</text>
+            <rect x="260" y="256" width="160" height="64" rx="32" fill="#eef2e4"/>
+            <text class="t-code" x="340" y="284">/login</text><text class="t-sm" x="340" y="305">Log in</text>
+
+            <rect x="520" y="168" width="160" height="64" rx="32" fill="#132a13"/>
+            <text class="t-code on-dark" x="600" y="196">/scan</text><text class="t-sm on-dark" x="600" y="217">Scan</text>
+            <rect x="790" y="168" width="160" height="64" rx="32" fill="#ffffff"/>
+            <text class="t-code" x="870" y="196">/result/:id</text><text class="t-sm" x="870" y="217">Result</text>
+            <rect x="790" y="70" width="160" height="64" rx="32" fill="#ffffff"/>
+            <text class="t-code" x="870" y="98">/history</text><text class="t-sm" x="870" y="119">History</text>
+            <rect x="790" y="266" width="160" height="64" rx="32" fill="#ffffff"/>
+            <text class="t-code" x="870" y="294">/profile</text><text class="t-sm" x="870" y="315">Profile</text>
+          </g>
+        </svg>
+      </div>
+      <p class="swipe">Swipe the diagram sideways.</p>
+
+    </section>
+
+    <section id="architecture">
+      <div class="head reveal">
+        <h2>Architecture.</h2>
+        <p>The browser calls only the Express server. The server holds the API keys and calls MongoDB, Gemini and SEMADET.</p>
+      </div>
+
+
+      <div class="diagram reveal">
+        <svg viewBox="0 0 1000 420" role="img" aria-label="Architecture. The browser talks only to the Express server, which talks to MongoDB Atlas, the Gemini API and the SEMADET map server.">
+          <path class="wire" d="M212 210 H366" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text class="t-sm" x="290" y="196" text-anchor="middle">JSON and token</text>
+          <path class="wire" d="M632 160 C 695 160, 695 72, 748 72" marker-start="url(#arr)" marker-end="url(#arr)"/>
+          <text class="t-sm" x="760" y="146">Mongoose</text>
+          <path class="wire" d="M632 210 H748" marker-end="url(#arr)"/>
+          <text class="t-sm" x="690" y="198" text-anchor="middle">photo to item</text>
+          <path class="wire" d="M748 348 C 695 348, 695 260, 634 260" marker-end="url(#arr)"/>
+          <text class="t-sm" x="760" y="284">once, at start</text>
+
+          <rect x="50" y="70" width="150" height="280" rx="30" fill="#132a13"/>
+          <rect x="62" y="96" width="126" height="228" rx="18" fill="#ffffff"/>
+          <rect x="105" y="81" width="40" height="6" rx="3" fill="#ecf39e" opacity="0.5"/>
+          <use href="#i-camera" class="d-ico" x="103" y="168" width="44" height="44" style="color:#132a13"/>
+          <text class="t-md" x="125" y="246" text-anchor="middle">React</text>
+          <text class="t-lg" x="125" y="384" text-anchor="middle">Browser</text>
+          <text class="t-sm" x="125" y="406" text-anchor="middle">React 19 and Vite</text>
+
+          <rect x="380" y="110" width="240" height="200" rx="28" fill="#132a13"/>
+          <use href="#i-server" class="d-ico" x="476" y="136" width="48" height="48" style="color:#ecf39e"/>
+          <text class="t-lg on-dark" x="500" y="222" text-anchor="middle">Express API</text>
+          <text class="t-sm on-dark" x="500" y="246" text-anchor="middle" opacity="0.8">Node on Render</text>
+          <rect x="432" y="266" width="136" height="28" rx="14" fill="#ecf39e"/>
+          <use href="#i-key" class="d-ico" x="444" y="272" width="16" height="16" style="color:#132a13"/>
+          <text x="466" y="285" font-size="13" font-weight="500">keys live here</text>
+
+          <rect x="760" y="30" width="210" height="84" rx="22" fill="#eef2e4"/>
+          <use href="#i-db" class="d-ico" x="780" y="52" width="40" height="40" style="color:#132a13"/>
+          <text class="t-md" x="836" y="68">MongoDB</text>
+          <text class="t-sm" x="836" y="90">users and scans</text>
+
+          <rect x="760" y="168" width="210" height="84" rx="22" fill="#eef2e4"/>
+          <use href="#i-spark" class="d-ico" x="780" y="190" width="40" height="40" style="color:#132a13"/>
+          <text class="t-md" x="836" y="206">Gemini</text>
+          <text class="t-sm" x="836" y="228">identifies the item</text>
+
+          <rect x="760" y="306" width="210" height="84" rx="22" fill="#eef2e4"/>
+          <use href="#i-pin" class="d-ico" x="780" y="328" width="40" height="40" style="color:#132a13"/>
+          <text class="t-md" x="836" y="344">SEMADET</text>
+          <text class="t-sm" x="836" y="366">524 drop-off points</text>
+        </svg>
+      </div>
+      <p class="swipe">Swipe the diagram sideways.</p>
+
+      <div class="caption-row">
+        <p class="reveal">The API keys stay on the server. The browser never receives one.</p>
+        <p class="reveal">The 524 points are downloaded once when the server starts and searched in memory.</p>
+        <p class="reveal">Google Maps and Waze open from plain links, so routes need no key.</p>
+      </div>
+
+    </section>
+
+    <section id="scan">
+      <div class="head reveal">
+        <h2>Sequence of one scan.</h2>
+        <p>Requests from pressing the scan button to showing the result and the closest point.</p>
+      </div>
+
+      <div class="diagram reveal">
+        <svg viewBox="0 0 1000 600" role="img" aria-label="Sequence of one scan between Phone, Server, Gemini and MongoDB, in eight steps.">
+          <style>.t-msg{font-size:15px;font-weight:500}</style>
+          <rect x="380" y="234" width="310" height="104" rx="16" fill="#ecf39e" opacity="0.6"/>
+
+          <line class="life" x1="110" y1="136" x2="110" y2="580"/>
+          <line class="life" x1="400" y1="136" x2="400" y2="580"/>
+          <line class="life" x1="670" y1="136" x2="670" y2="580"/>
+          <line class="life" x1="900" y1="136" x2="900" y2="580"/>
+
+          <circle cx="110" cy="56" r="36" fill="#eef2e4"/>
+          <use href="#i-phone" class="d-ico" x="94" y="40" width="32" height="32" style="color:#132a13"/>
+          <circle cx="400" cy="56" r="36" fill="#132a13"/>
+          <use href="#i-server" class="d-ico" x="384" y="40" width="32" height="32" style="color:#ecf39e"/>
+          <circle cx="670" cy="56" r="36" fill="#eef2e4"/>
+          <use href="#i-spark" class="d-ico" x="654" y="40" width="32" height="32" style="color:#132a13"/>
+          <circle cx="900" cy="56" r="36" fill="#eef2e4"/>
+          <use href="#i-db" class="d-ico" x="884" y="40" width="32" height="32" style="color:#132a13"/>
+          <g text-anchor="middle" class="t-md">
+            <text class="t-md" x="110" y="118">Phone</text>
+            <text class="t-md" x="400" y="118">Server</text>
+            <text class="t-md" x="670" y="118">Gemini</text>
+            <text class="t-md" x="900" y="118">MongoDB</text>
+          </g>
+
+          <path class="wire" d="M124 170 H386" marker-end="url(#arr)"/>
+          <text class="t-msg" x="255" y="158" text-anchor="middle">photo and token</text>
+
+          <path class="wire" d="M414 210 h40 v24 h-38" marker-end="url(#arr)"/>
+          <text class="t-msg" x="466" y="228">check token</text>
+
+          <path class="wire" d="M414 270 H656" marker-end="url(#arr)"/>
+          <text class="t-msg" x="535" y="258" text-anchor="middle">photo and answer shape</text>
+
+          <path class="wire wire--back" d="M656 316 H414" marker-end="url(#arr)"/>
+          <text class="t-msg" x="535" y="304" text-anchor="middle">"Water bottle", PET, 92%</text>
+
+          <path class="wire" d="M414 376 H886" marker-end="url(#arr)"/>
+          <text class="t-msg" x="650" y="364" text-anchor="middle">save scan, not the photo</text>
+
+          <path class="wire wire--back" d="M386 430 H124" marker-end="url(#arr)"/>
+          <text class="t-msg" x="255" y="418" text-anchor="middle">201 and the scan id</text>
+
+          <path class="wire" d="M124 490 H386" marker-end="url(#arr)"/>
+          <text class="t-msg" x="255" y="478" text-anchor="middle">PET and my location</text>
+
+          <path class="wire wire--back" d="M386 546 H124" marker-end="url(#arr)"/>
+          <text class="t-msg" x="255" y="534" text-anchor="middle">closest point at 0.8 km</text>
+
+          <g text-anchor="middle" font-size="13" font-weight="700">
+            <circle cx="110" cy="170" r="13" fill="#132a13"/><text class="on-dark" x="110" y="175">1</text>
+            <circle cx="400" cy="210" r="13" fill="#132a13"/><text class="on-dark" x="400" y="215">2</text>
+            <circle cx="400" cy="270" r="13" fill="#132a13"/><text class="on-dark" x="400" y="275">3</text>
+            <circle cx="670" cy="316" r="13" fill="#132a13"/><text class="on-dark" x="670" y="321">4</text>
+            <circle cx="400" cy="376" r="13" fill="#132a13"/><text class="on-dark" x="400" y="381">5</text>
+            <circle cx="400" cy="430" r="13" fill="#132a13"/><text class="on-dark" x="400" y="435">6</text>
+            <circle cx="110" cy="490" r="13" fill="#132a13"/><text class="on-dark" x="110" y="495">7</text>
+            <circle cx="400" cy="546" r="13" fill="#132a13"/><text class="on-dark" x="400" y="551">8</text>
+          </g>
+        </svg>
+      </div>
+      <p class="swipe">Swipe the diagram sideways.</p>
+
+    </section>
+
+    <section id="data">
+      <div class="head reveal">
+        <h2>Data model.</h2>
+        <p>Two MongoDB collections, User and Scan. Each scan belongs to one user, and every scan query filters by that user.</p>
+      </div>
+
+      <div class="diagram reveal">
+        <svg viewBox="0 0 1000 470" role="img" aria-label="Data model. One User has many Scans. Scan.user points to User._id.">
+          <rect x="60" y="30" width="320" height="308" rx="22" fill="#eef2e4"/>
+          <rect x="60" y="30" width="320" height="56" rx="22" fill="#132a13"/>
+          <rect x="60" y="64" width="320" height="22" fill="#132a13"/>
+          <text class="t-lg on-dark" x="84" y="66">User</text>
+          <use href="#i-user" class="d-ico" x="332" y="46" width="24" height="24" style="color:#ecf39e"/>
+          <rect x="72" y="88" width="296" height="38" rx="12" fill="#ecf39e"/>
+          <g>
+            <text class="t-code" x="84" y="113">_id</text><text class="t-sm" x="356" y="113" text-anchor="end">ObjectId</text>
+            <text class="t-code" x="84" y="153">name</text><text class="t-sm" x="356" y="153" text-anchor="end">text</text>
+            <text class="t-code" x="84" y="193">email</text><text class="t-sm" x="356" y="193" text-anchor="end">unique</text>
+            <text class="t-code" x="84" y="233">password</text><text class="t-sm" x="356" y="233" text-anchor="end">bcrypt hash</text>
+            <text class="t-code" x="84" y="273">city</text><text class="t-sm" x="356" y="273" text-anchor="end">gdl or zap</text>
+            <text class="t-code" x="84" y="313">createdAt</text><text class="t-sm" x="356" y="313" text-anchor="end">date</text>
+          </g>
+
+          <rect x="620" y="30" width="320" height="428" rx="22" fill="#eef2e4"/>
+          <rect x="620" y="30" width="320" height="56" rx="22" fill="#132a13"/>
+          <rect x="620" y="64" width="320" height="22" fill="#132a13"/>
+          <text class="t-lg on-dark" x="644" y="66">Scan</text>
+          <use href="#i-camera" class="d-ico" x="892" y="46" width="24" height="24" style="color:#ecf39e"/>
+          <rect x="632" y="128" width="296" height="38" rx="12" fill="#ecf39e"/>
+          <g>
+            <text class="t-code" x="644" y="113">_id</text><text class="t-sm" x="916" y="113" text-anchor="end">ObjectId</text>
+            <text class="t-code" x="644" y="153">user</text><text class="t-sm" x="916" y="153" text-anchor="end">refs User</text>
+            <text class="t-code" x="644" y="193">name</text><text class="t-sm" x="916" y="193" text-anchor="end">"Water bottle"</text>
+            <text class="t-code" x="644" y="233">category</text><text class="t-sm" x="916" y="233" text-anchor="end">PET, Glass… 9</text>
+            <text class="t-code" x="644" y="273">confidence</text><text class="t-sm" x="916" y="273" text-anchor="end">0 to 100</text>
+            <text class="t-code" x="644" y="313">description</text><text class="t-sm" x="916" y="313" text-anchor="end">text</text>
+            <text class="t-code" x="644" y="353">steps</text><text class="t-sm" x="916" y="353" text-anchor="end">list</text>
+            <text class="t-code" x="644" y="393">corrected</text><text class="t-sm" x="916" y="393" text-anchor="end">yes / no</text>
+            <text class="t-code" x="644" y="433">createdAt</text><text class="t-sm" x="916" y="433" text-anchor="end">date</text>
+          </g>
+
+          <path class="wire" d="M380 107 H500 V147 H618"/>
+          <line x1="392" y1="95" x2="392" y2="119" stroke="#31572c" stroke-width="2"/>
+          <path d="M598 147 L620 135 M598 147 L620 159" stroke="#31572c" stroke-width="2" fill="none"/>
+          <text class="t-md" x="500" y="88" text-anchor="middle">1 to many</text>
+        </svg>
+      </div>
+      <p class="swipe">Swipe the diagram sideways.</p>
+
+      <div class="tile reveal" style="margin-top:16px;display:flex;gap:14px;align-items:start">
+        <svg class="ico"><use href="#i-eye-off"/></svg>
+        <p><b>The photo is not stored.</b> Only Gemini's answer is saved.</p>
+      </div>
+    </section>
+
+    <section id="security">
+      <div class="head reveal">
+        <h2>Security.</h2>
+      </div>
+
+      <div class="diagram reveal">
+        <svg viewBox="0 0 1000 390" role="img" aria-label="Security. On sign up the password goes through bcrypt and only the hash is saved. On every request the token passes requireAuth, which returns your own scans and answers 404 for anyone else's.">
+          <text class="t-sm" x="40" y="30">Sign up</text>
+          <path class="wire" d="M158 90 H352" marker-end="url(#arr)"/>
+          <path class="wire" d="M448 90 H642" marker-end="url(#arr)"/>
+          <circle cx="110" cy="90" r="40" fill="#eef2e4"/>
+          <use href="#i-key" class="d-ico" x="92" y="72" width="36" height="36" style="color:#132a13"/>
+          <circle cx="400" cy="90" r="40" fill="#132a13"/>
+          <use href="#i-hash" class="d-ico" x="382" y="72" width="36" height="36" style="color:#ecf39e"/>
+          <circle cx="690" cy="90" r="40" fill="#eef2e4"/>
+          <use href="#i-db" class="d-ico" x="672" y="72" width="36" height="36" style="color:#132a13"/>
+          <g text-anchor="middle">
+            <text class="t-md" x="110" y="158">password</text>
+            <text class="t-md" x="400" y="158">bcrypt</text>
+            <text class="t-md" x="690" y="158">only the hash</text>
+          </g>
+
+          <text class="t-sm" x="40" y="214">Every request</text>
+          <path class="wire" d="M158 275 H352" marker-end="url(#arr)"/>
+          <path class="wire" d="M448 262 C 540 262, 560 225, 650 225" marker-end="url(#arr)"/>
+          <path class="wire wire--back" d="M448 288 C 540 288, 560 330, 650 330" marker-end="url(#arr)"/>
+          <circle cx="110" cy="275" r="40" fill="#eef2e4"/>
+          <use href="#i-ticket" class="d-ico" x="92" y="257" width="36" height="36" style="color:#132a13"/>
+          <circle cx="400" cy="275" r="40" fill="#132a13"/>
+          <use href="#i-shield" class="d-ico" x="382" y="257" width="36" height="36" style="color:#ecf39e"/>
+          <circle cx="690" cy="225" r="32" fill="#ecf39e"/>
+          <use href="#i-check" class="d-ico" x="676" y="211" width="28" height="28" style="color:#132a13"/>
+          <circle cx="690" cy="330" r="32" fill="#eef2e4"/>
+          <use href="#i-x" class="d-ico" x="676" y="316" width="28" height="28" style="color:#132a13"/>
+          <g text-anchor="middle">
+            <text class="t-md" x="110" y="343">token for 7 days</text>
+            <text class="t-md" x="400" y="343">requireAuth</text>
+          </g>
+          <text class="t-md" x="740" y="231">your scans</text>
+          <text class="t-md" x="740" y="336">someone else's gives 404</text>
+        </svg>
+      </div>
+      <p class="swipe">Swipe the diagram sideways.</p>
+
+      <div class="caption-row">
+        <p class="reveal">The JWT is sent on every request and lasts 7 days.</p>
+        <p class="reveal">Changing the password asks for the current one.</p>
+        <p class="reveal">A wrong email and a wrong password return the same message.</p>
+      </div>
+
+    </section>
+
+    <section id="design">
+      <div class="head reveal">
+        <h2>Design system.</h2>
+        <p>Six colours on one green axis. Groups use a contrasting surface instead of a border, and each surface has a fixed text colour. Full rules in <code>design-system/DESIGN_SYSTEM.md</code>.</p>
+      </div>
+      <div class="swatches">
+        <div class="swatch reveal" style="background:#132a13;color:#ecf39e"><b>Forest</b><span>#132A13 for main text and dark surfaces</span></div>
+        <div class="swatch reveal" style="background:#31572c;color:#ffffff"><b>Pine</b><span>#31572C for secondary text and hover</span></div>
+        <div class="swatch reveal" style="background:#4f772d;color:#ffffff"><b>Moss</b><span>#4F772D for notices only</span></div>
+        <div class="swatch reveal" style="background:#eef2e4;color:#132a13"><b>Mist</b><span>#EEF2E4 for tiles and fields</span></div>
+        <div class="swatch reveal" style="background:#ecf39e;color:#132a13"><b>Lime</b><span>#ECF39E on forest and for small accents</span></div>
+        <div class="swatch reveal" style="background:#ffffff;color:#132a13;box-shadow:inset 0 0 0 1px #eef2e4"><b>Paper</b><span>#FFFFFF for the page and dialogs</span></div>
+      </div>
+
+      <div class="type-row">
+        <div class="tile reveal">
+          <p class="muted">Satoshi in weights 400, 500 and 700</p>
+          <p class="specimen">Aa</p>
+          <p class="muted">Titles use tight letter spacing. Body text is 17 px with a line height of 1.55.</p>
+        </div>
+        <div class="tile tile--dark reveal" style="display:grid;gap:18px;justify-items:start">
+          <button class="fab-demo" type="button" aria-label="Try the scan button"><svg class="ico"><use href="#i-camera"/></svg></button>
+          <p><b>The scan button</b></p>
+          <p class="muted">Shaded as a sphere because it is the only primary action. Click it to see the pressed state.</p>
+        </div>
+      </div>
+
+      <div class="grid grid--3" style="margin-top:16px">
+        <div class="tile reveal">
+          <h3>Contrast</h3>
+          <ul class="rules" style="margin-top:12px">
+            <li><svg class="ico"><use href="#i-check"/></svg>Mist and forest 13.49</li>
+            <li><svg class="ico"><use href="#i-check"/></svg>Forest and lime 13.07</li>
+            <li><svg class="ico"><use href="#i-check"/></svg>Moss and white 5.24</li>
+          </ul>
+        </div>
+        <div class="tile reveal">
+          <h3>Motion</h3>
+          <p class="muted" style="margin-top:12px">Spring curves sampled into CSS <code>linear()</code>. One is for entrances, one for presses and one for rewards.</p>
+        </div>
+        <div class="tile reveal">
+          <h3>Never</h3>
+          <ul class="rules" style="margin-top:12px">
+            <li><svg class="ico"><use href="#i-x"/></svg>Lime as a large background</li>
+            <li><svg class="ico"><use href="#i-x"/></svg>Outlines to group things</li>
+            <li><svg class="ico"><use href="#i-x"/></svg>A notice that looks like content</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="decisions">
+      <div class="head reveal">
+        <h2>Key decisions.</h2>
+      </div>
+      <div class="decisions">
+        <div class="tile decision reveal"><h3>Three modules, not five</h3><p class="why muted">Search and the map became part of Scan and Result, so scanning takes one tap from any screen.</p></div>
+        <div class="tile decision reveal"><h3>The photo is never saved</h3><p class="why muted">A photo can show more than the item. Only the result is saved.</p></div>
+        <div class="tile decision reveal"><h3>A text entrance</h3><p class="why muted">Without a camera or camera permission, the user can type the item and reach the same Result.</p></div>
+        <div class="tile decision reveal"><h3>Several free AI models</h3><p class="why muted">Models are tried in order. If one is busy, out of quota or slower than 15 s, the next one answers.</p></div>
+        <div class="tile decision reveal"><h3>The user can correct the AI</h3><p class="why muted">Below 70% confidence the result shows a warning. "No" lets the user pick the category, which is saved, and the closest point is looked up again.</p></div>
+        <div class="tile decision reveal"><h3>Official data for the points</h3><p class="why muted">SEMADET's register is public, free and lists authorised sites only.</p></div>
+      </div>
+    </section>
+
+    <section id="conclusions">
+      <div class="head reveal">
+        <h2>Conclusions.</h2>
+        <p>What got in the way, how we solved it and what changed from the proposal.</p>
+      </div>
+
+      <h3 class="subhead reveal">Challenges and how we solved them</h3>
+      <div class="decisions">
+        <div class="tile pair reveal"><h3>Finding real public data for drop-off points</h3><p class="muted">One portal was down and one layer turned out to be private companies. We checked each source and used SEMADET's register, loaded once when the server starts.</p></div>
+        <div class="tile pair reveal"><h3>Five modules felt scattered</h3><p class="muted">We cut to three. Search became the text entrance in Scan and the map moved into Result.</p></div>
+        <div class="tile pair reveal"><h3>Free AI models get busy</h3><p class="muted">We try a list of free Gemini models in order, with 15 seconds each.</p></div>
+        <div class="tile pair reveal"><h3>The AI can be wrong</h3><p class="muted">We show the confidence, warn below 70% and let the user correct the category.</p></div>
+        <div class="tile pair reveal"><h3>History only lived in one browser</h3><p class="muted">We moved it to MongoDB under each account, with JWT login, so it follows the user.</p></div>
+        <div class="tile pair reveal"><h3>The Jalisco map only answers from Mexico</h3><p class="muted">Our server is in the US, so the app keeps working and says when there is no point. Running it locally shows them.</p></div>
+        <div class="tile pair reveal"><h3>A photo can show more than the item</h3><p class="muted">We never store the photo, only what Gemini said about it.</p></div>
+      </div>
+
+      <h3 class="subhead reveal">Why things changed from the proposal</h3>
+      <div class="decisions">
+        <div class="tile pair reveal"><h3>Three modules instead of five</h3><p class="muted">Fewer places to look and one tap to scan.</p></div>
+        <div class="tile pair reveal"><h3>Gemini instead of a fixed image labelling API</h3><p class="muted">It gives the category, steps and confidence in one answer, so we don't need our own rules per label.</p></div>
+        <div class="tile pair reveal"><h3>Static HTML to MERN</h3><p class="muted">The final delivery asks for accounts and data across sessions, and localStorage could not do that.</p></div>
+        <div class="tile pair reveal"><h3>No brand rewards yet</h3><p class="muted">Streaks, badges and CO₂ avoided are in. Rewards with brands need agreements outside one semester.</p></div>
+      </div>
+
+      <h3 class="subhead reveal">How it could be used in real life</h3>
+      <div class="grid grid--3">
+        <div class="tile pair reveal"><h3>Citizens</h3><p class="muted">A quick answer right when they throw something away, with a route to a real authorised site.</p></div>
+        <div class="tile pair reveal"><h3>Municipalities</h3><p class="muted">The corrections users make show which items confuse people, which could guide information campaigns.</p></div>
+        <div class="tile pair reveal"><h3>What it would need</h3><p class="muted">More cities, a server in Mexico, a paid AI quota and agreements with collection centres.</p></div>
+      </div>
+    </section>
+
+    <section id="team">
+      <div class="head reveal">
+        <h2>Team conclusions.</h2>
+        <p>What each of us took away from building Wasted.</p>
+      </div>
+      <div class="grid grid--3">
+        <div class="tile member reveal">
+          <h3>Zantiago Vargas</h3>
+          <p>This project helped us understand the architecture behind a modern web application and the challenges of connecting to third-party data services, as we did in our case.</p>
+          <p>We found that the government API had a geolocation filter that made every request from outside Mexico fail. We had to learn to work around it and build a possible solution so the proof of concept could run locally.</p>
+          <p>Overall, we believe this project taught us to coordinate as a team toward a common goal and to develop software the way a programmer or software engineer would in their working life.</p>
+        </div>
+        <div class="tile member reveal">
+          <h3>Andrés García</h3>
+          <p>I learned about deploying to production environments, tracing errors that come from external APIs, and working with a new stack built on Node and Express that I had never used before.</p>
+        </div>
+        <div class="tile member reveal">
+          <h3>Pedro Chucuan</h3>
+          <p>This was a challenging project. It taught me to move through modern technology in a codebase much larger than what I am used to and much closer to production.</p>
+          <p>I also had to learn to use modern tools like artificial intelligence to search documentation and find the connection points that served the purpose of the app. We did all of it from scratch, since we started from a simple concept.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="devlog">
+      <div class="head reveal">
+        <h2>Development log.</h2>
+        <p>What we did each day, with the problems we hit and how we fixed them. Built from the git history and our prompt logs.</p>
+      </div>
+      <ol class="timeline">
+        
+        <li class="tile entry reveal">
+          <div class="when"><b>August</b><span>Proposal rework</span></div>
+          <div><ul><li>Answered the professor's four objections on the proposal</li><li>Pedro led the research and the definition of the idea</li></ul><div class="fix"><div><b>Problem</b> The Jalisco data portal was down and one map layer was private companies.</div><div><b>Fix</b> We checked each layer and chose SEMADET's register of authorised sites.</div></div></div>
+        </li>
+        
+        <li class="tile entry reveal">
+          <div class="when"><b>9 September</b><span>Structure and brand</span></div>
+          <div><ul><li>Zantiago split the repo into design system and deliverables</li><li>Zantiago designed the logo, where the W is the bin, and wrote the design system</li><li>Started the AI prompt log</li></ul></div>
+        </li>
+        
+        <li class="tile entry reveal">
+          <div class="when"><b>10 September</b><span>Prototype, first graded delivery</span></div>
+          <div><ul><li>Zantiago built five static screens, the navigation and the text dialog</li><li>Andres cleaned the AI log and centralised the styles</li><li>All three wrote personal dev logs</li></ul><div class="fix"><div><b>Problem</b> Separate Search and Map modules made the app feel scattered.</div><div><b>Fix</b> Three modules. Search lives in Scan and the map lives in Result.</div><div><b>Problem</b> A notice had low contrast.</div><div><b>Fix</b> White text on moss, which passes WCAG AA.</div></div></div>
+        </li>
+        
+        <li class="tile entry reveal">
+          <div class="when"><b>8 to 22 October</b><span>Gemini proof of concept</span></div>
+          <div><ul><li>Andres and Pedro connected the app to Gemini and chose the free models</li></ul><div class="fix"><div><b>Problem</b> Free models get busy or run out of quota.</div><div><b>Fix</b> A list of models tried in order.</div></div></div>
+        </li>
+        
+        <li class="tile entry reveal">
+          <div class="when"><b>22 October</b><span>Backend and camera</span></div>
+          <div><ul><li>Andres built the Express backend with the model router</li><li>Scan uses the live camera, the gallery or typed text</li></ul><div class="fix"><div><b>Problem</b> Phone photos are large.</div><div><b>Fix</b> Shrink to 1024 px on a canvas and send as JPEG.</div></div></div>
+        </li>
+        
+        <li class="tile entry reveal">
+          <div class="when"><b>23 October</b><span>Beta, second graded delivery</span></div>
+          <div><ul><li>Andres deployed to Render and saved scans for History and Profile</li><li>Andres added the confidence warning, SEMADET points with routes and category correction</li><li>Zantiago applied the professor's feedback, motion, CO₂ and badges</li></ul><div class="fix"><div><b>Problem</b> The Jalisco map may not answer from Render's US servers.</div><div><b>Fix</b> The app keeps working without points and says so.</div><div><b>Problem</b> Gemini's text could inject HTML.</div><div><b>Fix</b> Everything goes in as plain text.</div></div></div>
+        </li>
+        
+        <li class="tile entry reveal">
+          <div class="when"><b>2 December</b><span>Migration to MERN</span></div>
+          <div><ul><li>Andres moved the app to MongoDB, Express, React and Node</li><li>Accounts with bcrypt and JWT, every scan belongs to its user</li><li>REST API for auth, users, scans and points</li></ul><div class="fix"><div><b>Problem</b> History lived in localStorage and did not follow the user.</div><div><b>Fix</b> Scans are saved in MongoDB under each account.</div></div></div>
+        </li>
+        
+        <li class="tile entry reveal">
+          <div class="when"><b>3 December</b><span>Final delivery</span></div>
+          <div><ul><li>Zantiago checked the spec point by point and wrote the design documents</li><li>Comments on every screen and route</li><li>README fixed where it no longer matched the code</li><li>Conclusions, presentation and this document</li></ul></div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="delivery">
+      <div class="head reveal">
+        <h2>Delivery.</h2>
+        <p>What the course asks for and where to find it.</p>
+      </div>
+      <div class="grid grid--2">
+        <div class="tile reveal">
+          <h3 class="subhead" style="margin-top:0">Requirements</h3>
+          <ul class="reqs">
+            <li><svg class="ico" style="width:18px;height:18px" aria-hidden="true"><use href="#i-check"/></svg><span>Create an account and edit it later, in Register and Profile</span></li>
+            <li><svg class="ico" style="width:18px;height:18px" aria-hidden="true"><use href="#i-check"/></svg><span>Data from third parties, Google Gemini and SEMADET Jalisco</span></li>
+            <li><svg class="ico" style="width:18px;height:18px" aria-hidden="true"><use href="#i-check"/></svg><span>Add, view, edit and delete scans saved across sessions</span></li>
+            <li><svg class="ico" style="width:18px;height:18px" aria-hidden="true"><use href="#i-check"/></svg><span>Documentation in the code and in these design documents</span></li>
+            <li><svg class="ico" style="width:18px;height:18px" aria-hidden="true"><use href="#i-check"/></svg><span>Conclusions with a personal section from every member</span></li>
+            <li><svg class="ico" style="width:18px;height:18px" aria-hidden="true"><use href="#i-check"/></svg><span>Public access on Render</span></li>
+            <li><svg class="ico" style="width:18px;height:18px" aria-hidden="true"><use href="#i-check"/></svg><span>Team development log and personal logs</span></li>
+          </ul>
+        </div>
+        <div class="tile tile--dark links reveal">
+          <h3 class="subhead" style="margin-top:0">Links</h3>
+          <ul class="reqs">
+            <li><span>Live site <a href="https://wasted-webdev-project.onrender.com">wasted-webdev-project.onrender.com</a></span></li>
+            <li><span>Code <a href="https://github.com/zantiagoup/Wasted">github.com/zantiagoup/Wasted</a></span></li>
+            <li><span>Run it locally with npm start and open localhost:3000</span></li>
+            <li><span>Personal logs are in the dev-logs folder of the repo</span></li>
+            <li><span>Proposal and slides come as separate PDFs</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="closing reveal">
+      <img src="../design-system/Wasted_Logo_Inverse.svg" alt="Wasted">
+    </div>
+  </main>
+
+  <footer>The live site is at <a href="https://wasted-webdev-project.onrender.com">wasted-webdev-project.onrender.com</a> and the code is at <a href="https://github.com/zantiagoup/Wasted">github.com/zantiagoup/Wasted</a></footer>
+
+  <script>
+    // Reveal blocks as they scroll in, and highlight the current section in the contents bar.
+    document.documentElement.classList.add('js');
+
+    const revealer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          revealer.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal').forEach(function (el) { revealer.observe(el); });
+
+    const links = document.querySelectorAll('.toc a');
+    const marker = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (link) {
+          const here = link.getAttribute('href') === '#' + entry.target.id;
+          link.classList.toggle('is-here', here);
+          if (here) link.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('main section').forEach(function (s) { marker.observe(s); });
+  </script>
+</body>
+</html>

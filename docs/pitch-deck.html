@@ -537,7 +537,9 @@
   @media print {
     body { overflow: visible; background: none; }
     .stage { position: static; transform: none !important; }
-    .slide { position: relative; opacity: 1; visibility: visible; page-break-after: always; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .stage { width: 1920px; height: auto; }
+    .slide { position: relative; width: 1920px; height: 1080px; opacity: 1; visibility: visible; break-after: page; overflow: hidden; }
     .in { opacity: 1; transform: none; }
     .bar { display: none; }
     @page { size: 1920px 1080px; margin: 0; }
