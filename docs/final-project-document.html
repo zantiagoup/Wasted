@@ -227,15 +227,6 @@
     .member h3 { font-size: 24px; letter-spacing: -0.02em; margin: 0 0 12px; }
     .member p { margin: 0; font-size: 16px; line-height: 1.6; }
     .member p + p { margin-top: 10px; }
-    .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-    .entry { display: grid; gap: 14px; }
-    @media (min-width: 860px) { .entry { grid-template-columns: 220px 1fr; gap: 32px; } }
-    .entry .when b { display: block; font-size: 20px; letter-spacing: -0.02em; }
-    .entry .when span { font-size: 14px; color: var(--pine); }
-    .entry ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 15px; }
-    .fix { margin-top: 12px; display: grid; gap: 6px; font-size: 14px; }
-    .fix div { background: var(--paper); border-radius: var(--radius-sm); padding: 10px 14px; }
-    .fix b { color: var(--forest); }
     .reqs { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
     .reqs li { display: flex; gap: 10px; align-items: start; font-size: 16px; }
     .reqs svg { flex: none; margin-top: 3px; }
@@ -245,7 +236,7 @@
     @media print {
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .js .diagram.reveal .wire { stroke-dashoffset: 0; transition: none; }
-      .entry, .tile { break-inside: avoid; }
+      .tile { break-inside: avoid; }
       .closing { box-shadow: none; break-inside: avoid; }
       footer { display: none; }
     }
@@ -310,7 +301,6 @@
       <li><a href="#decisions">Decisions</a></li>
       <li><a href="#conclusions">Conclusions</a></li>
       <li><a href="#team">Team</a></li>
-      <li><a href="#devlog">Dev log</a></li>
       <li><a href="#delivery">Delivery</a></li>
     </ol>
   </nav>
@@ -882,54 +872,6 @@
       </div>
     </section>
 
-    <section id="devlog">
-      <div class="head reveal">
-        <h2>Development log.</h2>
-        <p>What we did each day, with the problems we hit and how we fixed them. Built from the git history and our prompt logs.</p>
-      </div>
-      <ol class="timeline">
-        
-        <li class="tile entry reveal">
-          <div class="when"><b>August</b><span>Proposal rework</span></div>
-          <div><ul><li>Answered the professor's four objections on the proposal</li><li>Pedro led the research and the definition of the idea</li></ul><div class="fix"><div><b>Problem</b> The Jalisco data portal was down and one map layer was private companies.</div><div><b>Fix</b> We checked each layer and chose SEMADET's register of authorised sites.</div></div></div>
-        </li>
-        
-        <li class="tile entry reveal">
-          <div class="when"><b>9 September</b><span>Structure and brand</span></div>
-          <div><ul><li>Zantiago split the repo into design system and deliverables</li><li>Zantiago designed the logo, where the W is the bin, and wrote the design system</li><li>Started the AI prompt log</li></ul></div>
-        </li>
-        
-        <li class="tile entry reveal">
-          <div class="when"><b>10 September</b><span>Prototype, first graded delivery</span></div>
-          <div><ul><li>Zantiago built five static screens, the navigation and the text dialog</li><li>Andres cleaned the AI log and centralised the styles</li><li>All three wrote personal dev logs</li></ul><div class="fix"><div><b>Problem</b> Separate Search and Map modules made the app feel scattered.</div><div><b>Fix</b> Three modules. Search lives in Scan and the map lives in Result.</div><div><b>Problem</b> A notice had low contrast.</div><div><b>Fix</b> White text on moss, which passes WCAG AA.</div></div></div>
-        </li>
-        
-        <li class="tile entry reveal">
-          <div class="when"><b>8 to 22 October</b><span>Gemini proof of concept</span></div>
-          <div><ul><li>Andres and Pedro connected the app to Gemini and chose the free models</li></ul><div class="fix"><div><b>Problem</b> Free models get busy or run out of quota.</div><div><b>Fix</b> A list of models tried in order.</div></div></div>
-        </li>
-        
-        <li class="tile entry reveal">
-          <div class="when"><b>22 October</b><span>Backend and camera</span></div>
-          <div><ul><li>Andres built the Express backend with the model router</li><li>Scan uses the live camera, the gallery or typed text</li></ul><div class="fix"><div><b>Problem</b> Phone photos are large.</div><div><b>Fix</b> Shrink to 1024 px on a canvas and send as JPEG.</div></div></div>
-        </li>
-        
-        <li class="tile entry reveal">
-          <div class="when"><b>23 October</b><span>Beta, second graded delivery</span></div>
-          <div><ul><li>Andres deployed to Render and saved scans for History and Profile</li><li>Andres added the confidence warning, SEMADET points with routes and category correction</li><li>Zantiago applied the professor's feedback, motion, CO₂ and badges</li></ul><div class="fix"><div><b>Problem</b> The Jalisco map may not answer from Render's US servers.</div><div><b>Fix</b> The app keeps working without points and says so.</div><div><b>Problem</b> Gemini's text could inject HTML.</div><div><b>Fix</b> Everything goes in as plain text.</div></div></div>
-        </li>
-        
-        <li class="tile entry reveal">
-          <div class="when"><b>2 December</b><span>Migration to MERN</span></div>
-          <div><ul><li>Andres moved the app to MongoDB, Express, React and Node</li><li>Accounts with bcrypt and JWT, every scan belongs to its user</li><li>REST API for auth, users, scans and points</li></ul><div class="fix"><div><b>Problem</b> History lived in localStorage and did not follow the user.</div><div><b>Fix</b> Scans are saved in MongoDB under each account.</div></div></div>
-        </li>
-        
-        <li class="tile entry reveal">
-          <div class="when"><b>3 December</b><span>Final delivery</span></div>
-          <div><ul><li>Zantiago checked the spec point by point and wrote the design documents</li><li>Comments on every screen and route</li><li>README fixed where it no longer matched the code</li><li>Conclusions, presentation and this document</li></ul></div>
-        </li>
-      </ol>
-    </section>
 
     <section id="delivery">
       <div class="head reveal">
